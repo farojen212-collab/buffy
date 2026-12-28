@@ -7,9 +7,9 @@ import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.provider.Settings;
 import android.window.OnBackInvokedCallback;
 import android.window.OnBackInvokedDispatcher;
-import android.view.View;
 import android.view.WindowInsets;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebResourceRequest;
@@ -23,6 +23,9 @@ import org.json.JSONObject;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
@@ -38,7 +41,10 @@ public class MainActivity extends Activity {
 
     private static final String APP_HOST = "appassets.androidplatform.net";
     private static final String START_URL = "https://" + APP_HOST + "/index.html";
+    private static final String REPO = "farojen212-collab/buffy-assistant";
+    private static final String RELEASES_API = "https://api.github.com/repos/" + REPO + "/releases/latest";
     private static final int MAX_RESPONSE_BYTES = 4 * 1024 * 1024;
+    private static final long MAX_UPDATE_BYTES = 200L * 1024 * 1024;
 
     private WebView webView;
     private final ExecutorService pool = Executors.newCachedThreadPool();
@@ -76,7 +82,7 @@ public class MainActivity extends Activity {
         s.setUseWideViewPort(true);
         s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         s.setMediaPlaybackRequiresUserGesture(true);
-        s.setUserAgentString(s.getUserAgentString() + " BuffyApp/1.0");
+        s.setUserAgentString(s.getUserAgentString() + " BuffyApp/" + appVersion());
 
         webView.addJavascriptInterface(new Bridge(), "AndroidBridge");
         webView.setWebViewClient(new WebViewClient() {
@@ -202,12 +208,36 @@ public class MainActivity extends Activity {
         super.onDestroy();
     }
 
+    private String appVersion() {
+        try {
+            String v = getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
+            return v == null ? "0" : v;
+        } catch (Exception e) {
+            return "0";
+        }
+    }
+
     /* ---------- Native bridge: API calls without browser CORS limits ---------- */
 
     private final class Bridge {
         @JavascriptInterface
         public void chat(final String id, final String url, final String apiKey, final String body) {
             pool.execute(() -> handleChat(id, url, apiKey, body));
+        }
+
+        @JavascriptInterface
+        public String getVersion() {
+            return appVersion();
+        }
+
+        @JavascriptInterface
+        public void checkUpdate() {
+            pool.execute(MainActivity.this::handleCheckUpdate);
+        }
+
+        @JavascriptInterface
+        public void downloadUpdate(final String url) {
+            pool.execute(() -> handleUpdateDownload(url));
         }
     }
 
@@ -263,6 +293,134 @@ public class MainActivity extends Activity {
                     + finalStatus + ","
                     + JSONObject.quote(finalText) + ")";
             webView.evaluateJavascript(js, null);
+        });
+    }
+
+    /* ---------- In-app updates from GitHub Releases ---------- */
+
+    private void handleCheckUpdate() {
+        int status = -1;
+        String text = "";
+        HttpURLConnection conn = null;
+        try {
+            conn = (HttpURLConnection) new URL(RELEASES_API).openConnection();
+            conn.setRequestMethod("GET");
+            conn.setConnectTimeout(15000);
+            conn.setReadTimeout(15000);
+            conn.setUseCaches(false);
+            conn.setRequestProperty("Accept", "application/vnd.github+json");
+            conn.setRequestProperty("User-Agent", "BuffyApp/" + appVersion());
+
+            status = conn.getResponseCode();
+            InputStream stream = status >= 200 && status < 400 ? conn.getInputStream() : conn.getErrorStream();
+            text = stream == null ? "" : readLimited(stream);
+        } catch (Exception e) {
+            status = -1;
+            text = e.getClass().getSimpleName() + ": " + String.valueOf(e.getMessage());
+        } finally {
+            if (conn != null) conn.disconnect();
+        }
+
+        final int finalStatus = status;
+        final String finalText = text;
+        runOnUiThread(() -> {
+            if (webView == null) return;
+            String js = "window.__buffyUpdateInfo && window.__buffyUpdateInfo("
+                    + finalStatus + "," + JSONObject.quote(finalText) + ")";
+            webView.evaluateJavascript(js, null);
+        });
+    }
+
+    private void handleUpdateDownload(String url) {
+        if (url == null || !(url.startsWith("https://github.com/")
+                || url.startsWith("https://objects.githubusercontent.com/"))) {
+            emitUpdateStatus("error", "bad-url");
+            return;
+        }
+
+        // Installing an APK needs the "install unknown apps" permission on Android 8+.
+        if (!getPackageManager().canRequestPackageInstalls()) {
+            emitUpdateStatus("permission", "");
+            runOnUiThread(() -> {
+                try {
+                    startActivity(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                            Uri.parse("package:" + getPackageName())));
+                } catch (Exception ignored) { }
+            });
+            return;
+        }
+
+        File target = UpdateFilesProvider.fileFor(this);
+        File dir = target.getParentFile();
+        if (dir != null && !dir.exists()) dir.mkdirs();
+        File tmp = new File(dir, UpdateFilesProvider.FILE_NAME + ".part");
+
+        emitUpdateStatus("downloading", "");
+        HttpURLConnection conn = null;
+        try {
+            conn = (HttpURLConnection) new URL(url).openConnection();
+            conn.setRequestMethod("GET");
+            conn.setConnectTimeout(20000);
+            conn.setReadTimeout(60000);
+            conn.setInstanceFollowRedirects(true);
+            conn.setUseCaches(false);
+            conn.setRequestProperty("Accept", "application/octet-stream");
+            conn.setRequestProperty("User-Agent", "BuffyApp/" + appVersion());
+
+            int status = conn.getResponseCode();
+            if (status < 200 || status >= 400) throw new IOException("HTTP " + status);
+
+            long total = conn.getContentLengthLong();
+            if (total > MAX_UPDATE_BYTES) throw new IOException("file too large");
+            long estimate = total > 0 ? total : 4L * 1024 * 1024;
+
+            long done = 0;
+            int lastBucket = -1;
+            try (InputStream in = conn.getInputStream(); OutputStream out = new FileOutputStream(tmp)) {
+                byte[] buf = new byte[16384];
+                int n;
+                while ((n = in.read(buf)) != -1) {
+                    out.write(buf, 0, n);
+                    done += n;
+                    if (done > MAX_UPDATE_BYTES) throw new IOException("file too large");
+                    int pct = (int) Math.min(100, done * 100 / estimate);
+                    if (pct / 10 != lastBucket) {
+                        lastBucket = pct;
+                        emitUpdateStatus("progress", String.valueOf(pct));
+                    }
+                }
+                out.flush();
+            }
+
+            if (done < 1024) throw new IOException("empty file");
+            if (target.exists() && !target.delete()) throw new IOException("cannot replace file");
+            if (!tmp.renameTo(target)) throw new IOException("cannot save file");
+
+            emitUpdateStatus("installing", "");
+            runOnUiThread(() -> {
+                try {
+                    Intent i = new Intent(Intent.ACTION_VIEW);
+                    i.setDataAndType(UpdateFilesProvider.uriFor(), "application/vnd.android.package-archive");
+                    i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                    startActivity(i);
+                } catch (Exception e) {
+                    emitUpdateStatus("error", "install");
+                }
+            });
+        } catch (Exception e) {
+            emitUpdateStatus("error", e.getClass().getSimpleName() + ": " + String.valueOf(e.getMessage()));
+        } finally {
+            if (conn != null) conn.disconnect();
+            if (tmp.exists()) tmp.delete();
+        }
+    }
+
+    private void emitUpdateStatus(String kind, String detail) {
+        final String js = "window.__buffyUpdateStatus && window.__buffyUpdateStatus("
+                + JSONObject.quote(kind == null ? "" : kind) + ","
+                + JSONObject.quote(detail == null ? "" : detail) + ")";
+        runOnUiThread(() -> {
+            if (webView != null) webView.evaluateJavascript(js, null);
         });
     }
 
