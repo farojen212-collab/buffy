@@ -481,6 +481,40 @@ img.gen-media { max-height: 420px; object-fit: contain; background: #060912; }
 video.gen-media { width: 100%; max-height: 420px; background: #000; }
 .gen-link { display: inline-block; margin-top: 8px; font-size: 12px; color: #93b4ff; }
 
+/* ---------- Code runner, build mode ---------- */
+.code-head { gap: 8px; }
+.code-actions { display: inline-flex; align-items: center; gap: 4px; }
+.run-btn {
+  border: 0; background: rgba(112, 214, 160, 0.14); color: #8ff0bd; font-size: 11.5px;
+  padding: 3px 9px; border-radius: 6px; font-family: inherit;
+}
+.run-btn:hover { background: rgba(112, 214, 160, 0.28); color: #fff; }
+.build-btn { flex-shrink: 0; width: 42px; height: 42px; color: #9fb0d8; }
+.build-btn.active { color: #fff; background: linear-gradient(135deg, #1fa971, #18a3b8); border: 1px solid transparent; box-shadow: 0 6px 18px rgba(31, 169, 113, 0.35); }
+.build-status { margin-top: 10px; padding: 8px 12px; border-radius: 10px; border: 1px solid rgba(140, 160, 255, 0.22); background: rgba(140, 160, 255, 0.08); font-size: 12.5px; color: #c9d5ff; }
+.build-status.err { border-color: rgba(255, 107, 139, 0.4); background: rgba(255, 107, 139, 0.08); color: #ffc7d3; }
+.build-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.build-actions .ghost-btn { padding: 8px 14px; font-size: 12.5px; }
+.runner-modal { position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; background: #070b16; }
+.runner-modal[hidden] { display: none; }
+.runner-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 14px; border-bottom: 1px solid var(--border); background: rgba(9, 14, 28, 0.95); }
+.runner-title { font-size: 13px; font-weight: 700; color: #cfd9ff; }
+.runner-actions { display: flex; gap: 6px; }
+.runner-btn { min-width: 36px; height: 36px; padding: 0 11px; border-radius: 10px; border: 1px solid var(--border-strong); background: rgba(20, 28, 52, 0.8); color: #dfe6ff; font-size: 12.5px; }
+.runner-btn:disabled { opacity: 0.5; }
+.runner-note { padding: 7px 14px; font-size: 12px; color: #9fb0d8; border-bottom: 1px solid var(--border); overflow-wrap: anywhere; }
+.runner-note[hidden] { display: none; }
+.runner-frame-wrap { flex: 1; min-height: 0; background: #fff; }
+.runner-frame { width: 100%; height: 100%; border: 0; display: block; background: #fff; }
+.runner-modal.js-only .runner-frame-wrap { display: none; }
+.runner-console { flex: 0 0 40%; min-height: 0; display: flex; flex-direction: column; border-top: 1px solid var(--border); background: #05080f; }
+.runner-modal.js-only .runner-console { flex: 1; border-top: 0; }
+.runner-console[hidden] { display: none; }
+.runner-console-head { display: flex; justify-content: space-between; gap: 10px; padding: 8px 14px; font-size: 12px; color: #9fb0d8; border-bottom: 1px solid var(--border); direction: ltr; }
+.runner-log { flex: 1; overflow: auto; margin: 0; padding: 10px 14px; font-family: Consolas, "Courier New", monospace; font-size: 12px; line-height: 1.6; color: #cfe0ff; white-space: pre-wrap; overflow-wrap: anywhere; direction: ltr; text-align: left; }
+.runner-log .log-error { color: #ff9db1; }
+.runner-log .log-warn { color: #ffd58a; }
+
 /* ---------- Scrollbar ---------- */
 ::-webkit-scrollbar { width: 9px; height: 9px; }
 ::-webkit-scrollbar-track { background: transparent; }
@@ -607,6 +641,9 @@ video.gen-media { width: 100%; max-height: 420px; background: #000; }
         <div class="attach-note" id="attachNote" hidden></div>
         <div class="attachments" id="attachments" hidden></div>
         <form class="composer" id="composer">
+          <button type="button" class="icon-btn build-btn" id="buildBtn" aria-label="حالت ساخت و تست" data-i18n-aria="buildMode" aria-pressed="false">
+            <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M13 5l-2 14"/></svg>
+          </button>
           <button type="button" class="icon-btn attach-btn" id="attachBtn" aria-label="پیوست عکس یا ویدیو" data-i18n-aria="attach">
             <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21.4 11.1 12.3 20.2a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5"/></svg>
           </button>
@@ -723,6 +760,24 @@ video.gen-media { width: 100%; max-height: 420px; background: #000; }
     </div>
   </div>
 
+  <!-- Code runner -->
+  <div class="runner-modal" id="runnerModal" hidden>
+    <div class="runner-head">
+      <span class="runner-title" id="runnerTitle"></span>
+      <div class="runner-actions">
+        <button type="button" class="runner-btn" id="runnerReloadBtn" aria-label="Reload">↻</button>
+        <button type="button" class="runner-btn" id="runnerSaveBtn" data-i18n="saveFile" hidden>ذخیره فایل</button>
+        <button type="button" class="runner-btn" id="runnerCloseBtn" aria-label="Close">✕</button>
+      </div>
+    </div>
+    <div class="runner-note" id="runnerNote" hidden></div>
+    <div class="runner-frame-wrap" id="runnerFrameWrap"></div>
+    <div class="runner-console" id="runnerConsole" hidden>
+      <div class="runner-console-head"><span data-i18n="runnerConsole">خروجی کنسول</span><span id="runnerStatus"></span></div>
+      <pre class="runner-log" id="runnerLog"></pre>
+    </div>
+  </div>
+
   <script>
 (() => {
   "use strict";
@@ -809,6 +864,23 @@ video.gen-media { width: 100%; max-height: 420px; background: #000; }
       emptyReply: "پاسخ خالی از سرویس",
       connError: "اتصال به مدل برقرار نشد.\n\n**جزئیات:** {err}\n\nآدرس پایه، نام مدل و کلید API را در تنظیمات بررسی کنید.",
       defaultPrompt: "تو بافی هستی، یک دستیار هوشمند، دقیق و حرفه‌ای. به زبان فارسی و شیوا پاسخ بده. پاسخ‌ها را کوتاه، روشن و ساخت‌یافته بنویس. برای کد از بلوک کد با نام زبان استفاده کن.",
+      runCode: "اجرا",
+      runnerPreview: "پیش‌نمایش",
+      runnerConsole: "خروجی کنسول",
+      running: "در حال اجرا…",
+      runnerOk: "بدون خطا ✓",
+      runnerErrors: "{n} خطا",
+      saveFile: "ذخیره فایل",
+      savedFile: "ذخیره شد: {path}",
+      saveFailed: "ذخیره نشد: {err}",
+      buildMode: "حالت ساخت و تست",
+      buildOn: "حالت ساخت روشن است: بافی سایت یا برنامه را می‌سازد، خودش اجرا و تست می‌کند و خطاها را اصلاح می‌کند.",
+      buildOff: "حالت ساخت خاموش است.",
+      buildTesting: "در حال اجرا و تست…",
+      buildFixing: "{n} خطا پیدا شد — در حال اصلاح…",
+      buildOk: "تست شد: بدون خطا ✓",
+      buildErrors: "بعد از تست، {n} خطا باقی ماند",
+      openPreview: "باز کردن",
       demoCodeIntro: "برای تبدیل تاریخ شمسی به میلادی می‌توانید از تابع زیر استفاده کنید:",
       demoCodeOutro: "این کد سال، ماه و روز شمسی را می‌گیرد و معادل میلادی را برمی‌گرداند.",
       demoError: "این خطا وقتی رخ می‌دهد که مقدار متغیر `undefined` باشد و کد بخواهد از آن متد `map` را صدا بزند.\n\n**راه‌حل‌ها:**\n- قبل از استفاده مقدار را بررسی کنید: `if (Array.isArray(list))`\n- از مقدار پیش‌فرض استفاده کنید: `(list || []).map(...)`\n- مطمئن شوید داده‌ای که از سرور می‌آید واقعاً آرایه است.",
@@ -924,6 +996,23 @@ video.gen-media { width: 100%; max-height: 420px; background: #000; }
       emptyReply: "Empty response from the service",
       connError: "Could not connect to the model.\n\n**Details:** {err}\n\nCheck the base URL, model name and API key in settings.",
       defaultPrompt: "You are Buffy, a smart, accurate and professional assistant. Reply in English, clearly and fluently. Keep answers short, clear and structured. For code, use fenced code blocks with the language name.",
+      runCode: "Run",
+      runnerPreview: "Preview",
+      runnerConsole: "Console output",
+      running: "Running…",
+      runnerOk: "No errors ✓",
+      runnerErrors: "{n} errors",
+      saveFile: "Save file",
+      savedFile: "Saved: {path}",
+      saveFailed: "Not saved: {err}",
+      buildMode: "Build and test mode",
+      buildOn: "Build mode is on: Buffy builds the site or app, runs and tests it, and fixes errors.",
+      buildOff: "Build mode is off.",
+      buildTesting: "Running and testing…",
+      buildFixing: "{n} errors found — fixing…",
+      buildOk: "Tested: no errors ✓",
+      buildErrors: "After testing, {n} errors remain",
+      openPreview: "Open",
       demoCodeIntro: "To convert a Jalali date to Gregorian, use this function:",
       demoCodeOutro: "This function takes a Jalali year, month and day and returns the Gregorian date.",
       demoError: "This error happens when a variable is `undefined` and the code tries to call `.map` on it.\n\n**Fixes:**\n- Check the value first: `if (Array.isArray(list))`\n- Use a default value: `(list || []).map(...)`\n- Make sure the data from the server is really an array.",
@@ -1039,6 +1128,23 @@ video.gen-media { width: 100%; max-height: 420px; background: #000; }
       emptyReply: "رد فارغ من الخدمة",
       connError: "تعذّر الاتصال بالنموذج.\n\n**التفاصيل:** {err}\n\nتحقق من عنوان API واسم النموذج ومفتاح API في الإعدادات.",
       defaultPrompt: "أنت بافي، مساعد ذكي ودقيق ومحترف. أجب بالعربية بأسلوب واضح وفصيح. اجعل الإجابات قصيرة وواضحة ومنظمة. للكود استخدم كتل كود مع اسم اللغة.",
+      runCode: "تشغيل",
+      runnerPreview: "معاينة",
+      runnerConsole: "مخرجات الكونسول",
+      running: "جارٍ التشغيل…",
+      runnerOk: "بدون أخطاء ✓",
+      runnerErrors: "{n} أخطاء",
+      saveFile: "حفظ الملف",
+      savedFile: "تم الحفظ: {path}",
+      saveFailed: "لم يتم الحفظ: {err}",
+      buildMode: "وضع البناء والاختبار",
+      buildOn: "وضع البناء مفعّل: بافي يبني الموقع أو التطبيق، ويشغّله ويختبره ويصلح الأخطاء.",
+      buildOff: "وضع البناء متوقف.",
+      buildTesting: "جارٍ التشغيل والاختبار…",
+      buildFixing: "تم العثور على {n} أخطاء — جارٍ الإصلاح…",
+      buildOk: "تم الاختبار: بدون أخطاء ✓",
+      buildErrors: "بعد الاختبار، بقي {n} أخطاء",
+      openPreview: "فتح",
       demoCodeIntro: "لتحويل التاريخ الهجري الشمسي إلى الميلادي استخدم الدالة التالية:",
       demoCodeOutro: "تأخذ هذه الدالة السنة والشهر واليوم الهجري الشمسي وتعيد التاريخ الميلادي.",
       demoError: "يحدث هذا الخطأ عندما تكون قيمة المتغير `undefined` ويحاول الكود استدعاء `.map` منها.\n\n**الحلول:**\n- تحقق من القيمة قبل الاستخدام: `if (Array.isArray(list))`\n- استخدم قيمة افتراضية: `(list || []).map(...)`\n- تأكد أن البيانات القادمة من الخادم مصفوفة فعلاً.",
@@ -1154,6 +1260,23 @@ video.gen-media { width: 100%; max-height: 420px; background: #000; }
       emptyReply: "Réponse vide du service",
       connError: "Impossible de se connecter au modèle.\n\n**Détails :** {err}\n\nVérifiez l'URL de base, le nom du modèle et la clé API dans les paramètres.",
       defaultPrompt: "Tu es Buffy, un assistant intelligent, précis et professionnel. Réponds en français, clairement et avec fluidité. Fais des réponses courtes, claires et structurées. Pour le code, utilise des blocs de code avec le nom du langage.",
+      runCode: "Exécuter",
+      runnerPreview: "Aperçu",
+      runnerConsole: "Sortie console",
+      running: "Exécution…",
+      runnerOk: "Aucune erreur ✓",
+      runnerErrors: "{n} erreurs",
+      saveFile: "Enregistrer",
+      savedFile: "Enregistré : {path}",
+      saveFailed: "Non enregistré : {err}",
+      buildMode: "Mode construction et test",
+      buildOn: "Mode construction activé : Buffy crée le site ou l'application, l'exécute, le teste et corrige les erreurs.",
+      buildOff: "Mode construction désactivé.",
+      buildTesting: "Exécution et test…",
+      buildFixing: "{n} erreurs trouvées — correction…",
+      buildOk: "Testé : aucune erreur ✓",
+      buildErrors: "Après le test, {n} erreurs restent",
+      openPreview: "Ouvrir",
       demoCodeIntro: "Pour convertir une date jalali en date grégorienne, utilisez cette fonction :",
       demoCodeOutro: "Cette fonction prend l'année, le mois et le jour jalali et renvoie la date grégorienne.",
       demoError: "Cette erreur arrive quand une variable vaut `undefined` et que le code appelle `.map` dessus.\n\n**Solutions :**\n- Vérifiez la valeur avant : `if (Array.isArray(list))`\n- Utilisez une valeur par défaut : `(list || []).map(...)`\n- Vérifiez que les données du serveur sont bien un tableau.",
@@ -1269,6 +1392,23 @@ video.gen-media { width: 100%; max-height: 420px; background: #000; }
       emptyReply: "Leere Antwort vom Dienst",
       connError: "Verbindung zum Modell fehlgeschlagen.\n\n**Details:** {err}\n\nPrüfe Basis-URL, Modellname und API-Schlüssel in den Einstellungen.",
       defaultPrompt: "Du bist Buffy, ein intelligenter, genauer und professioneller Assistent. Antworte auf Deutsch, klar und flüssig. Halte Antworten kurz, klar und strukturiert. Für Code nutze Codeblöcke mit dem Namen der Sprache.",
+      runCode: "Ausführen",
+      runnerPreview: "Vorschau",
+      runnerConsole: "Konsolenausgabe",
+      running: "Läuft…",
+      runnerOk: "Keine Fehler ✓",
+      runnerErrors: "{n} Fehler",
+      saveFile: "Datei speichern",
+      savedFile: "Gespeichert: {path}",
+      saveFailed: "Nicht gespeichert: {err}",
+      buildMode: "Bauen-und-Testen-Modus",
+      buildOn: "Baumodus an: Buffy baut die Website oder App, führt sie aus, testet sie und behebt Fehler.",
+      buildOff: "Baumodus aus.",
+      buildTesting: "Wird ausgeführt und getestet…",
+      buildFixing: "{n} Fehler gefunden — werden behoben…",
+      buildOk: "Getestet: keine Fehler ✓",
+      buildErrors: "Nach dem Test bleiben {n} Fehler",
+      openPreview: "Öffnen",
       demoCodeIntro: "Um ein Jalali-Datum in ein gregorianisches Datum umzuwandeln, nutze diese Funktion:",
       demoCodeOutro: "Die Funktion nimmt Jahr, Monat und Tag nach Jalali und gibt das gregorianische Datum zurück.",
       demoError: "Dieser Fehler entsteht, wenn eine Variable `undefined` ist und der Code `.map` darauf aufruft.\n\n**Lösungen:**\n- Prüfe den Wert vorher: `if (Array.isArray(list))`\n- Nutze einen Standardwert: `(list || []).map(...)`\n- Stelle sicher, dass die Daten vom Server wirklich ein Array sind.",
@@ -1384,6 +1524,23 @@ video.gen-media { width: 100%; max-height: 420px; background: #000; }
       emptyReply: "Пустой ответ от сервиса",
       connError: "Не удалось подключиться к модели.\n\n**Подробности:** {err}\n\nПроверьте базовый URL, название модели и ключ API в настройках.",
       defaultPrompt: "Ты — Баффи, умный, точный и профессиональный ассистент. Отвечай на русском языке, ясно и грамотно. Ответы должны быть короткими, понятными и структурированными. Для кода используй блоки кода с названием языка.",
+      runCode: "Запустить",
+      runnerPreview: "Предпросмотр",
+      runnerConsole: "Вывод консоли",
+      running: "Запуск…",
+      runnerOk: "Без ошибок ✓",
+      runnerErrors: "Ошибок: {n}",
+      saveFile: "Сохранить файл",
+      savedFile: "Сохранено: {path}",
+      saveFailed: "Не сохранено: {err}",
+      buildMode: "Режим сборки и теста",
+      buildOn: "Режим сборки включён: Баффи создаёт сайт или приложение, запускает, тестирует и исправляет ошибки.",
+      buildOff: "Режим сборки выключен.",
+      buildTesting: "Запуск и тест…",
+      buildFixing: "Найдено ошибок: {n} — исправление…",
+      buildOk: "Проверено: без ошибок ✓",
+      buildErrors: "После теста осталось ошибок: {n}",
+      openPreview: "Открыть",
       demoCodeIntro: "Чтобы перевести дату по солнечной хиджре в григорианскую, используйте эту функцию:",
       demoCodeOutro: "Функция берёт год, месяц и день по солнечной хиджре и возвращает григорианскую дату.",
       demoError: "Эта ошибка возникает, когда значение переменной равно `undefined`, а код вызывает у неё `.map`.\n\n**Решения:**\n- Проверьте значение заранее: `if (Array.isArray(list))`\n- Используйте значение по умолчанию: `(list || []).map(...)`\n- Убедитесь, что данные с сервера — действительно массив.",
@@ -1499,6 +1656,23 @@ video.gen-media { width: 100%; max-height: 420px; background: #000; }
       emptyReply: "תשובה ריקה מהשירות",
       connError: "לא ניתן להתחבר לדגם.\n\n**פרטים:** {err}\n\nבדוק את כתובת ה-API, שם הדגם ומפתח ה-API בהגדרות.",
       defaultPrompt: "אתה באפי, עוזר חכם, מדויק ומקצועי. ענה בעברית בצורה ברורה ורהוטה. כתוב תשובות קצרות, ברורות ומאורגנות. לקוד השתמש בבלוקי קוד עם שם השפה.",
+      runCode: "הרץ",
+      runnerPreview: "תצוגה מקדימה",
+      runnerConsole: "פלט קונסול",
+      running: "רץ…",
+      runnerOk: "ללא שגיאות ✓",
+      runnerErrors: "{n} שגיאות",
+      saveFile: "שמור קובץ",
+      savedFile: "נשמר: {path}",
+      saveFailed: "לא נשמר: {err}",
+      buildMode: "מצב בנייה ובדיקה",
+      buildOn: "מצב בנייה פעיל: באפי בונה את האתר או האפליקציה, מריץ, בודק ומתקן שגיאות.",
+      buildOff: "מצב בנייה כבוי.",
+      buildTesting: "רץ ונבדק…",
+      buildFixing: "נמצאו {n} שגיאות — מתקן…",
+      buildOk: "נבדק: ללא שגיאות ✓",
+      buildErrors: "אחרי הבדיקה נותרו {n} שגיאות",
+      openPreview: "פתח",
       demoCodeIntro: "כדי להמיר תאריך ג'לאלי לתאריך גרגוריאני, השתמש בפונקציה הזאת:",
       demoCodeOutro: "הפונקציה מקבלת שנה, חודש ויום ג'לאליים ומחזירה את התאריך הגרגוריאני.",
       demoError: "השגיאה הזאת קורית כשמשתנה הוא `undefined` והקוד מנסה לקרוא עליו `.map`.\n\n**פתרונות:**\n- בדוק את הערך לפני השימוש: `if (Array.isArray(list))`\n- השתמש בערך ברירת מחדל: `(list || []).map(...)`\n- ודא שהנתונים שמגיעים מהשרת הם באמת מערך.",
@@ -1587,7 +1761,7 @@ video.gen-media { width: 100%; max-height: 420px; background: #000; }
   const state = {
     chats: [],
     activeId: null,
-    settings: { baseUrl: "", model: "", apiKey: "", systemPrompt: "", language: "system", imageService: "pollinations", imageModel: "bytedance-seed/seedream-4.5", videoModel: "google/veo-3.1", openrouterKey: "" },
+    settings: { baseUrl: "", model: "", apiKey: "", systemPrompt: "", language: "system", imageService: "pollinations", imageModel: "bytedance-seed/seedream-4.5", videoModel: "google/veo-3.1", openrouterKey: "", buildMode: false },
     busy: false,
   };
 
@@ -1636,6 +1810,17 @@ video.gen-media { width: 100%; max-height: 420px; background: #000; }
     updateLaterBtn: $("#updateLaterBtn"),
     checkUpdateBtn: $("#checkUpdateBtn"),
     appVersionLabel: $("#appVersionLabel"),
+    buildBtn: $("#buildBtn"),
+    runnerModal: $("#runnerModal"),
+    runnerTitle: $("#runnerTitle"),
+    runnerReloadBtn: $("#runnerReloadBtn"),
+    runnerSaveBtn: $("#runnerSaveBtn"),
+    runnerCloseBtn: $("#runnerCloseBtn"),
+    runnerNote: $("#runnerNote"),
+    runnerFrameWrap: $("#runnerFrameWrap"),
+    runnerConsole: $("#runnerConsole"),
+    runnerStatus: $("#runnerStatus"),
+    runnerLog: $("#runnerLog"),
   };
 
   /* ---------- Native Android bridge (no browser CORS limits) ---------- */
@@ -1948,6 +2133,7 @@ video.gen-media { width: 100%; max-height: 420px; background: #000; }
           imageModel: s.imageModel || "bytedance-seed/seedream-4.5",
           videoModel: s.videoModel || "google/veo-3.1",
           openrouterKey: s.openrouterKey || "",
+          buildMode: !!s.buildMode,
         };
       }
     } catch (_) {}
@@ -2017,9 +2203,11 @@ video.gen-media { width: 100%; max-height: 420px; background: #000; }
     for (const part of parts) {
       if (part.type === "code") {
         const lang = escapeHtml(part.lang || "code");
+        const runKind = runKindFor(part.lang);
         html +=
-          '<div class="code-block"><div class="code-head"><span>' + lang + '</span>' +
-          '<button type="button" class="copy-btn">' + escapeHtml(t("copy")) + "</button></div>" +
+          '<div class="code-block"><div class="code-head"><span>' + lang + '</span><div class="code-actions">' +
+          (runKind ? '<button type="button" class="run-btn">▶ ' + escapeHtml(t("runCode")) + "</button>" : "") +
+          '<button type="button" class="copy-btn">' + escapeHtml(t("copy")) + "</button></div></div>" +
           "<pre><code>" + escapeHtml(part.value) + "</code></pre></div>";
         continue;
       }
@@ -2137,10 +2325,11 @@ video.gen-media { width: 100%; max-height: 420px; background: #000; }
   function renderMessages() {
     const chat = activeChat();
     els.messages.innerHTML = "";
-    const hasMessages = !!(chat && chat.messages.length);
+    const list = (chat ? chat.messages : []).filter((m) => !m.auto);
+    const hasMessages = list.length > 0;
     els.welcome.hidden = hasMessages;
     if (!hasMessages) return;
-    for (const msg of chat.messages) {
+    for (const msg of list) {
       const opts = { images: msg.images, frames: msg.frames, generated: msg.generated };
       if (msg.role === "assistant" && msg.error) opts.error = true;
       els.messages.appendChild(messageNode(msg.role, msg.content, opts).wrap);
@@ -2246,6 +2435,7 @@ video.gen-media { width: 100%; max-height: 420px; background: #000; }
     let answer = "";
     let isError = false;
     let generated = null;
+    let built = null;
 
     try {
       if (generation && generation.kind === "image" && (state.settings.imageService || "pollinations") !== "off") {
@@ -2268,6 +2458,10 @@ video.gen-media { width: 100%; max-height: 420px; background: #000; }
           node.bubble.innerHTML = renderMarkdown(partial);
           scrollToBottom();
         });
+        if (state.buildMode) {
+          built = await autoBuildFix(chat, answer, node);
+          if (built) answer = built.answer;
+        }
       }
     } catch (err) {
       isError = true;
@@ -2278,9 +2472,15 @@ video.gen-media { width: 100%; max-height: 420px; background: #000; }
     node.bubble.className = "bubble" + (isError ? " error-bubble" : "");
     node.bubble.innerHTML = renderMarkdown(answer);
     if (generated) appendGenerated(node.bubble, generated);
-    const replyMsg = { role: "assistant", content: answer, ts: Date.now(), error: isError || undefined };
-    if (generated) replyMsg.generated = generated;
-    chat.messages.push(replyMsg);
+    if (built) {
+      // autoBuildFix already stored the final answer in history
+      node.bubble.innerHTML = renderMarkdown(answer);
+      appendBuildResult(node.bubble, built);
+    } else {
+      const replyMsg = { role: "assistant", content: answer, ts: Date.now(), error: isError || undefined };
+      if (generated) replyMsg.generated = generated;
+      chat.messages.push(replyMsg);
+    }
     saveChats();
     scrollToBottom();
     setBusy(false);
@@ -2318,11 +2518,12 @@ video.gen-media { width: 100%; max-height: 420px; background: #000; }
   async function streamCompletion(messages, onPartial) {
     const base = state.settings.baseUrl.replace(/\/+$/, "");
     const url = base + "/chat/completions";
+    const sysBase = state.settings.systemPrompt || t("defaultPrompt");
     const payload = {
       model: state.settings.model,
       stream: true,
       messages: [
-        { role: "system", content: state.settings.systemPrompt || t("defaultPrompt") },
+        { role: "system", content: sysBase + (state.buildMode ? "\n\n" + BUILD_PROMPT : "") },
         ...messages.map((m) => ({ role: m.role, content: buildMessageContent(m) })),
       ],
     };
@@ -2742,6 +2943,277 @@ video.gen-media { width: 100%; max-height: 420px; background: #000; }
     return parts;
   }
 
+  /* ---------- Code runner: run HTML/JS in-app and capture console ---------- */
+  const BUILD_PROMPT = "BUILD MODE IS ON. When the user asks for a website, web app, game, tool or UI, build it completely instead of only explaining. Reply with ONE self-contained HTML document in a single ```html code block (all CSS and JS inline, no external files or libraries, no placeholders, no TODOs, it must work at once). Keep text outside the code block to one short sentence. The app runs your page in a sandbox and sends you console errors. When you get an AUTOMATED TEST RESULT message, fix every error and return the complete corrected HTML document again in one ```html code block.";
+  const HTML_FENCE_RE = /```(?:html|htm)\s*\n([\s\S]*?)```/i;
+  const MAX_BUILD_ROUNDS = 2;
+  const runSessions = new Map();
+  let runnerCurrent = null;
+
+  function runKindFor(lang) {
+    const l = String(lang || "").trim().toLowerCase();
+    if (l === "html" || l === "htm") return "html";
+    if (l === "svg") return "svg";
+    if (l === "js" || l === "javascript" || l === "mjs" || l === "cjs") return "js";
+    return null;
+  }
+
+  function runnerShim(id) {
+    return "(function(){" +
+      "var id=" + JSON.stringify(id) + ";" +
+      "function send(kind,text){try{parent.postMessage({__buffyRun:id,kind:kind,text:String(text).slice(0,4000)},\"*\");}catch(e){}}" +
+      "function fmt(a){var o=[];for(var i=0;i<a.length;i++){var x=a[i];if(typeof x===\"string\")o.push(x);else{try{o.push(JSON.stringify(x));}catch(e){o.push(String(x));}}}return o.join(\" \");}" +
+      "var levels=[\"log\",\"info\",\"warn\",\"error\"];" +
+      "for(var i=0;i<levels.length;i++){(function(lv,orig){console[lv]=function(){send(lv===\"warn\"?\"warn\":(lv===\"error\"?\"error\":\"log\"),fmt(arguments));try{return orig.apply(console,arguments);}catch(e){}};})(levels[i],console[levels[i]]||function(){});}" +
+      "window.onerror=function(msg,src,line,col,err){send(\"error\",(err&&err.message?err.message:msg)+(line?\" (line \"+line+\")\":\"\"));return false;};" +
+      "window.addEventListener(\"unhandledrejection\",function(e){var r=e.reason;send(\"error\",\"Unhandled promise: \"+(r&&r.message?r.message:String(r)));});" +
+      "function mem(){var s={};var m={getItem:function(k){return Object.prototype.hasOwnProperty.call(s,k)?s[k]:null;},setItem:function(k,v){s[k]=String(v);},removeItem:function(k){delete s[k];},clear:function(){s={};},key:function(i){var ks=Object.keys(s);return i<ks.length?ks[i]:null;}};try{Object.defineProperty(m,\"length\",{get:function(){return Object.keys(s).length;}});}catch(e){}return m;}" +
+      "try{window.localStorage;window.sessionStorage;}catch(e){" +
+        "try{Object.defineProperty(window,\"localStorage\",{value:mem(),configurable:true});}catch(e2){}" +
+        "try{Object.defineProperty(window,\"sessionStorage\",{value:mem(),configurable:true});}catch(e3){}" +
+      "}" +
+    "})();";
+  }
+
+  function buildRunDoc(code, kind, id) {
+    const shim = "<script>" + runnerShim(id) + "<\/script>";
+    if (kind === "js") {
+      const safe = String(code).replace(/<\/script/gi, "<\\/script");
+      return "<!DOCTYPE html><html><head><meta charset=\"utf-8\">" + shim +
+        "<script>try{" + safe + "\n}catch(e){console.error(e && e.message ? e.message : String(e));}<\/script></head><body></body></html>";
+    }
+    if (kind === "svg") {
+      return "<!DOCTYPE html><html><head><meta charset=\"utf-8\"><style>html,body{margin:0;height:100%;display:grid;place-items:center;background:#101522}</style>" + shim + "</head><body>" + String(code) + "</body></html>";
+    }
+    const doc = String(code);
+    if (/<head[^>]*>/i.test(doc)) return doc.replace(/<head[^>]*>/i, (m) => m + shim);
+    if (/<html[^>]*>/i.test(doc)) return doc.replace(/<html[^>]*>/i, (m) => m + shim);
+    if (/<!doctype[^>]*>/i.test(doc)) return doc.replace(/<!doctype[^>]*>/i, (m) => m + shim);
+    return shim + doc;
+  }
+
+  window.addEventListener("message", (e) => {
+    const d = e.data;
+    if (!d || typeof d !== "object" || !d.__buffyRun) return;
+    const sess = runSessions.get(d.__buffyRun);
+    if (sess) sess.log(d.kind || "log", d.text == null ? "" : String(d.text));
+  });
+
+  function runnerLogLine(kind, text) {
+    els.runnerConsole.hidden = false;
+    const line = document.createElement("div");
+    line.className = kind === "error" ? "log-error" : (kind === "warn" ? "log-warn" : "");
+    line.textContent = (kind === "error" ? "✖ " : kind === "warn" ? "⚠ " : "› ") + text;
+    els.runnerLog.appendChild(line);
+    els.runnerLog.scrollTop = els.runnerLog.scrollHeight;
+  }
+
+  function closeRunner() {
+    els.runnerModal.hidden = true;
+    if (runnerCurrent) runSessions.delete(runnerCurrent.id);
+    runnerCurrent = null;
+    els.runnerFrameWrap.innerHTML = "";
+  }
+
+  function runCode(code, kind) {
+    const k = kind === "js" || kind === "svg" ? kind : "html";
+    if (runnerCurrent) runSessions.delete(runnerCurrent.id);
+    const id = uid();
+    const isJs = k === "js";
+    const name = k === "js" ? "buffy-script.js" : k === "svg" ? "buffy-image.svg" : "buffy-app.html";
+    runnerCurrent = { id: id, kind: k, code: code, name: name };
+
+    els.runnerModal.hidden = false;
+    els.runnerModal.classList.toggle("js-only", isJs);
+    els.runnerTitle.textContent = isJs ? t("runnerConsole") : t("runnerPreview");
+    els.runnerSaveBtn.hidden = isJs;
+    els.runnerConsole.hidden = !isJs;
+    els.runnerLog.innerHTML = "";
+    els.runnerNote.hidden = true;
+    els.runnerNote.textContent = "";
+    els.runnerStatus.textContent = t("running");
+
+    const frame = document.createElement("iframe");
+    frame.className = "runner-frame";
+    frame.setAttribute("sandbox", "allow-scripts allow-modals allow-popups allow-forms");
+    els.runnerFrameWrap.innerHTML = "";
+    els.runnerFrameWrap.appendChild(frame);
+
+    const sess = { errors: 0, done: false };
+    runSessions.set(id, {
+      log: function (lk, text) {
+        if (lk === "error") sess.errors++;
+        runnerLogLine(lk, text);
+      },
+    });
+    const finish = () => {
+      if (sess.done) return;
+      sess.done = true;
+      els.runnerStatus.textContent = sess.errors ? t("runnerErrors", { n: sess.errors }) : t("runnerOk");
+    };
+    frame.addEventListener("load", () => setTimeout(finish, isJs ? 900 : 1500));
+    setTimeout(finish, 9000);
+    frame.srcdoc = buildRunDoc(code, k, id);
+  }
+
+  const fileSavePending = new Map();
+  window.__buffyFileSaved = function (id, ok, message) {
+    const cb = fileSavePending.get(id);
+    if (!cb) return;
+    fileSavePending.delete(id);
+    cb(!!ok, message || "");
+  };
+
+  function saveGeneratedFile(name, mime, text) {
+    if (nativeBridge && typeof nativeBridge.saveFile === "function") {
+      return new Promise((resolve) => {
+        const id = uid();
+        fileSavePending.set(id, (ok, message) => resolve({ ok: ok, message: message }));
+        try {
+          nativeBridge.saveFile(id, name, mime, text);
+        } catch (err) {
+          fileSavePending.delete(id);
+          resolve({ ok: false, message: String((err && err.message) || err) });
+        }
+      });
+    }
+    try {
+      const blob = new Blob([text], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = name;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+      return Promise.resolve({ ok: true, message: name });
+    } catch (err) {
+      return Promise.resolve({ ok: false, message: String((err && err.message) || err) });
+    }
+  }
+
+  async function saveRunnerCode() {
+    const c = runnerCurrent;
+    if (!c) return;
+    const mime = c.kind === "svg" ? "image/svg+xml" : "text/html";
+    els.runnerSaveBtn.disabled = true;
+    const res = await saveGeneratedFile(c.name, mime, c.code);
+    els.runnerSaveBtn.disabled = false;
+    els.runnerNote.hidden = false;
+    els.runnerNote.textContent = res.ok ? t("savedFile", { path: res.message || c.name }) : t("saveFailed", { err: res.message || "" });
+  }
+
+  /* ---------- Build mode: run the page, detect errors, ask the model to fix ---------- */
+  function extractHtmlBlock(answer) {
+    const m = String(answer || "").match(HTML_FENCE_RE);
+    return m ? m[1].replace(/\s+$/, "") : null;
+  }
+
+  function testHtmlHeadless(code) {
+    return new Promise((resolve) => {
+      const id = uid();
+      const errors = [];
+      let finished = false;
+      const onMsg = (ev) => {
+        const d = ev.data;
+        if (!d || typeof d !== "object" || d.__buffyRun !== id) return;
+        if (d.kind === "error" && errors.length < 12) errors.push(String(d.text || "").slice(0, 500));
+      };
+      const frame = document.createElement("iframe");
+      frame.setAttribute("sandbox", "allow-scripts");
+      frame.setAttribute("aria-hidden", "true");
+      frame.style.cssText = "position:fixed;left:-9999px;top:0;width:390px;height:800px;border:0;visibility:hidden;";
+      const done = () => {
+        if (finished) return;
+        finished = true;
+        window.removeEventListener("message", onMsg);
+        try { frame.remove(); } catch (_) {}
+        resolve(errors);
+      };
+      window.addEventListener("message", onMsg);
+      frame.addEventListener("load", () => setTimeout(done, 2500));
+      document.body.appendChild(frame);
+      frame.srcdoc = buildRunDoc(code, "html", id);
+      setTimeout(done, 9000);
+    });
+  }
+
+  function showBuildStatus(bubble, text, isError) {
+    const el = document.createElement("div");
+    el.className = "build-status" + (isError ? " err" : "");
+    el.textContent = text;
+    bubble.appendChild(el);
+  }
+
+  async function autoBuildFix(chat, firstAnswer, node) {
+    const firstCode = extractHtmlBlock(firstAnswer);
+    if (!firstCode) return null;
+    let answer = firstAnswer;
+    let code = firstCode;
+    let errors = [];
+    let rounds = 0;
+    // Keep the first answer in history so the model sees its own page in fix requests.
+    chat.messages.push({ role: "assistant", content: answer, ts: Date.now() });
+    for (;;) {
+      node.bubble.innerHTML = renderMarkdown(answer);
+      showBuildStatus(node.bubble, t("buildTesting"));
+      scrollToBottom();
+      errors = await testHtmlHeadless(code);
+      if (!errors.length || rounds >= MAX_BUILD_ROUNDS) break;
+      node.bubble.innerHTML = renderMarkdown(answer);
+      showBuildStatus(node.bubble, t("buildFixing", { n: errors.length }), true);
+      scrollToBottom();
+      const fixMsg = "AUTOMATED TEST RESULT (from the app's built-in runner):\n" +
+        "The HTML page was executed in a browser. Console errors:\n" +
+        errors.map((e) => "- " + e).join("\n") +
+        "\n\nFix every error. Return the COMPLETE corrected, self-contained HTML document again in one ```html code block.";
+      chat.messages.push({ role: "user", content: fixMsg, ts: Date.now(), auto: true });
+      saveChats();
+      let next = "";
+      try {
+        next = await streamCompletion(chat.messages, (partial) => {
+          node.bubble.innerHTML = renderMarkdown(partial);
+          scrollToBottom();
+        });
+      } catch (err) {
+        chat.messages.pop();
+        throw err;
+      }
+      const nextCode = extractHtmlBlock(next);
+      if (!nextCode) {
+        chat.messages.pop();
+        break;
+      }
+      answer = next;
+      code = nextCode;
+      rounds++;
+      chat.messages.push({ role: "assistant", content: answer, ts: Date.now() });
+      saveChats();
+    }
+    return { answer: answer, code: code, errors: errors };
+  }
+
+  function appendBuildResult(bubble, built) {
+    const failed = built.errors.length > 0;
+    showBuildStatus(bubble, failed ? t("buildErrors", { n: built.errors.length }) : t("buildOk"), failed);
+    const actions = document.createElement("div");
+    actions.className = "build-actions";
+    const open = document.createElement("button");
+    open.type = "button";
+    open.className = "ghost-btn build-open-btn";
+    open.textContent = "▶ " + t("openPreview");
+    open.addEventListener("click", () => runCode(built.code, "html"));
+    actions.appendChild(open);
+    bubble.appendChild(actions);
+  }
+
+  function renderBuildBtn() {
+    const on = !!state.buildMode;
+    els.buildBtn.classList.toggle("active", on);
+    els.buildBtn.setAttribute("aria-pressed", on ? "true" : "false");
+  }
+
   /* ---------- Input ---------- */
   function autoResize() {
     els.input.style.height = "auto";
@@ -2825,9 +3297,10 @@ video.gen-media { width: 100%; max-height: 420px; background: #000; }
 
   els.saveSettingsBtn.addEventListener("click", applySettings);
   els.clearSettingsBtn.addEventListener("click", () => {
-    state.settings = { baseUrl: "", model: "", apiKey: "", systemPrompt: "", language: state.settings.language || "system", imageService: "pollinations", imageModel: "bytedance-seed/seedream-4.5", videoModel: "google/veo-3.1", openrouterKey: "" };
+    state.settings = { baseUrl: "", model: "", apiKey: "", systemPrompt: "", language: state.settings.language || "system", imageService: "pollinations", imageModel: "bytedance-seed/seedream-4.5", videoModel: "google/veo-3.1", openrouterKey: "", buildMode: false };
     saveSettings();
     fillSettingsForm();
+    renderBuildBtn();
     renderHeader();
   });
 
@@ -2847,8 +3320,16 @@ video.gen-media { width: 100%; max-height: 420px; background: #000; }
     if (btn && btn.dataset.prompt) sendMessage(btn.dataset.prompt);
   });
 
-  // Copy code buttons (delegation)
+  // Run / copy buttons in code blocks (delegation)
   els.messages.addEventListener("click", async (e) => {
+    const runBtn = e.target.closest(".run-btn");
+    if (runBtn) {
+      const block = runBtn.closest(".code-block");
+      const pre = block && block.querySelector("pre code");
+      const langNode = block && block.querySelector(".code-head > span");
+      if (pre) runCode(pre.textContent || "", runKindFor(langNode ? langNode.textContent : "") || "js");
+      return;
+    }
     const btn = e.target.closest(".copy-btn");
     if (!btn) return;
     const pre = btn.closest(".code-block")?.querySelector("pre code");
@@ -2861,8 +3342,21 @@ video.gen-media { width: 100%; max-height: 420px; background: #000; }
     } catch (_) {}
   });
 
+  els.buildBtn.addEventListener("click", () => {
+    state.buildMode = !state.buildMode;
+    saveSettings();
+    renderBuildBtn();
+    setComposerNote(t(state.buildMode ? "buildOn" : "buildOff"));
+  });
+  els.runnerCloseBtn.addEventListener("click", closeRunner);
+  els.runnerReloadBtn.addEventListener("click", () => {
+    if (runnerCurrent) runCode(runnerCurrent.code, runnerCurrent.kind);
+  });
+  els.runnerSaveBtn.addEventListener("click", () => { saveRunnerCode(); });
+
   // Android hardware back button: close modal or sidebar first.
   window.__buffyHandleBack = function () {
+    if (!els.runnerModal.hidden) { closeRunner(); return true; }
     if (!els.modal.hidden) { closeSettings(); return true; }
     if (els.app.classList.contains("sidebar-open")) { closeSidebar(); return true; }
     return false;
@@ -2871,6 +3365,7 @@ video.gen-media { width: 100%; max-height: 420px; background: #000; }
   /* ---------- Init ---------- */
   load();
   applyLanguage();
+  renderBuildBtn();
   els.input.focus();
   els.appVersionLabel.textContent = appVersion;
   setTimeout(() => checkForUpdate(false), 700);

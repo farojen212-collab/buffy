@@ -316,6 +316,11 @@ public class MainActivity extends Activity {
         public void saveVideo(final String id, final String url, final String apiKey) {
             pool.execute(() -> handleSaveVideo(id, url, apiKey));
         }
+
+        @JavascriptInterface
+        public void saveFile(final String id, final String name, final String mime, final String content) {
+            pool.execute(() -> handleSaveFile(id, name, mime, content));
+        }
     }
 
     private void handleChat(String id, String url, String apiKey, String body) {
@@ -483,6 +488,58 @@ public class MainActivity extends Activity {
         runOnUiThread(() -> {
             if (webView == null) return;
             String js = "window.__buffyVideoSaved && window.__buffyVideoSaved("
+                    + JSONObject.quote(id == null ? "" : id) + ","
+                    + (finalOk ? "true" : "false") + ","
+                    + JSONObject.quote(finalMessage) + ")";
+            webView.evaluateJavascript(js, null);
+        });
+    }
+
+    /* ---------- Save generated code (HTML/SVG) to the device ---------- */
+
+    private void handleSaveFile(String id, String name, String mime, String content) {
+        boolean ok = false;
+        String message = "";
+        try {
+            if (content == null) throw new IllegalArgumentException("empty file");
+            byte[] bytes = content.getBytes(StandardCharsets.UTF_8);
+            if (bytes.length > 8 * 1024 * 1024) throw new IOException("file too large");
+            String safeName = name == null ? "" : name.replaceAll("[^A-Za-z0-9._-]", "_");
+            if (safeName.isEmpty() || safeName.startsWith(".")) safeName = "buffy-app.html";
+            String m = (mime == null || mime.isEmpty()) ? "text/html" : mime;
+            if (Build.VERSION.SDK_INT >= 29) {
+                ContentValues values = new ContentValues();
+                values.put(MediaStore.Downloads.DISPLAY_NAME, safeName);
+                values.put(MediaStore.Downloads.MIME_TYPE, m);
+                values.put(MediaStore.Downloads.RELATIVE_PATH, "Download/Buffy");
+                ContentResolver resolver = getContentResolver();
+                Uri target = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
+                if (target == null) throw new IOException("cannot create file");
+                try (OutputStream out = resolver.openOutputStream(target)) {
+                    if (out == null) throw new IOException("cannot open output");
+                    out.write(bytes);
+                    out.flush();
+                }
+                message = "Download/Buffy/" + safeName;
+            } else {
+                File dir = new File(getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS), "Buffy");
+                if (!dir.exists() && !dir.mkdirs()) throw new IOException("cannot create folder");
+                File outFile = new File(dir, safeName);
+                try (OutputStream out = new FileOutputStream(outFile)) {
+                    out.write(bytes);
+                    out.flush();
+                }
+                message = outFile.getAbsolutePath();
+            }
+            ok = true;
+        } catch (Exception e) {
+            message = e.getClass().getSimpleName() + ": " + String.valueOf(e.getMessage());
+        }
+        final boolean finalOk = ok;
+        final String finalMessage = message;
+        runOnUiThread(() -> {
+            if (webView == null) return;
+            String js = "window.__buffyFileSaved && window.__buffyFileSaved("
                     + JSONObject.quote(id == null ? "" : id) + ","
                     + (finalOk ? "true" : "false") + ","
                     + JSONObject.quote(finalMessage) + ")";
