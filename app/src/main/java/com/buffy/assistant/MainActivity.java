@@ -2,16 +2,22 @@ package com.buffy.assistant;
 
 import android.annotation.SuppressLint;
 import android.app.Activity;
+import android.content.ContentResolver;
+import android.content.ContentValues;
 import android.content.Intent;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Environment;
+import android.provider.MediaStore;
 import android.provider.Settings;
 import android.window.OnBackInvokedCallback;
 import android.window.OnBackInvokedDispatcher;
 import android.view.WindowInsets;
 import android.webkit.JavascriptInterface;
+import android.webkit.ValueCallback;
+import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
@@ -43,12 +49,15 @@ public class MainActivity extends Activity {
     private static final String START_URL = "https://" + APP_HOST + "/index.html";
     private static final String REPO = "farojen212-collab/buffy-assistant";
     private static final String RELEASES_API = "https://api.github.com/repos/" + REPO + "/releases/latest";
-    private static final int MAX_RESPONSE_BYTES = 4 * 1024 * 1024;
+    private static final int MAX_RESPONSE_BYTES = 12 * 1024 * 1024;
+    private static final int MAX_REQUEST_BYTES = 24 * 1024 * 1024;
+    private static final int FILE_CHOOSER_REQUEST = 1001;
     private static final long MAX_UPDATE_BYTES = 200L * 1024 * 1024;
 
     private WebView webView;
     private final ExecutorService pool = Executors.newCachedThreadPool();
     private OnBackInvokedCallback backCallback;
+    private ValueCallback<Uri[]> filePathCallback;
 
     @SuppressLint("SetJavaScriptEnabled")
     @Override
@@ -85,6 +94,32 @@ public class MainActivity extends Activity {
         s.setUserAgentString(s.getUserAgentString() + " BuffyApp/" + appVersion());
 
         webView.addJavascriptInterface(new Bridge(), "AndroidBridge");
+
+        // File chooser for attaching images and videos from the device.
+        webView.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback, FileChooserParams params) {
+                if (filePathCallback != null) {
+                    filePathCallback.onReceiveValue(null);
+                }
+                filePathCallback = callback;
+                try {
+                    Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
+                    intent.addCategory(Intent.CATEGORY_OPENABLE);
+                    intent.setType("*/*");
+                    intent.putExtra(Intent.EXTRA_MIME_TYPES, new String[]{"image/*", "video/*"});
+                    intent.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
+                    startActivityForResult(Intent.createChooser(intent, "Select image or video"),
+                            FILE_CHOOSER_REQUEST);
+                } catch (Exception e) {
+                    filePathCallback = null;
+                    callback.onReceiveValue(null);
+                    return false;
+                }
+                return true;
+            }
+        });
+
         webView.setWebViewClient(new WebViewClient() {
 
             @Override
@@ -192,7 +227,33 @@ public class MainActivity extends Activity {
     }
 
     @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode != FILE_CHOOSER_REQUEST) return;
+        ValueCallback<Uri[]> callback = filePathCallback;
+        filePathCallback = null;
+        if (callback == null) return;
+        Uri[] results = null;
+        if (resultCode == RESULT_OK && data != null) {
+            if (data.getClipData() != null) {
+                int count = data.getClipData().getItemCount();
+                results = new Uri[count];
+                for (int i = 0; i < count; i++) {
+                    results[i] = data.getClipData().getItemAt(i).getUri();
+                }
+            } else if (data.getData() != null) {
+                results = new Uri[]{data.getData()};
+            }
+        }
+        callback.onReceiveValue(results);
+    }
+
+    @Override
     protected void onDestroy() {
+        if (filePathCallback != null) {
+            filePathCallback.onReceiveValue(null);
+            filePathCallback = null;
+        }
         if (Build.VERSION.SDK_INT >= 33 && backCallback != null) {
             getOnBackInvokedDispatcher().unregisterOnBackInvokedCallback(backCallback);
             backCallback = null;
@@ -245,6 +306,16 @@ public class MainActivity extends Activity {
         public void downloadUpdate(final String url) {
             pool.execute(() -> handleUpdateDownload(url));
         }
+
+        @JavascriptInterface
+        public void request(final String id, final String method, final String url, final String apiKey, final String body) {
+            pool.execute(() -> handleRequest(id, method, url, apiKey, body));
+        }
+
+        @JavascriptInterface
+        public void saveVideo(final String id, final String url, final String apiKey) {
+            pool.execute(() -> handleSaveVideo(id, url, apiKey));
+        }
     }
 
     private void handleChat(String id, String url, String apiKey, String body) {
@@ -257,7 +328,7 @@ public class MainActivity extends Activity {
                 throw new IllegalArgumentException("unsupported url");
             }
             if (url.length() > 2048) throw new IllegalArgumentException("url too long");
-            if (body.getBytes(StandardCharsets.UTF_8).length > 1024 * 1024) {
+            if (body.getBytes(StandardCharsets.UTF_8).length > MAX_REQUEST_BYTES) {
                 throw new IllegalArgumentException("request too large");
             }
 
@@ -300,6 +371,135 @@ public class MainActivity extends Activity {
                     + JSONObject.quote(finalText) + ")";
             webView.evaluateJavascript(js, null);
         });
+    }
+
+    /* ---------- Generic JSON request for media generation (no CORS in WebView) ---------- */
+
+    private void handleRequest(String id, String method, String url, String apiKey, String body) {
+        int status = -1;
+        String text = "";
+        HttpURLConnection conn = null;
+        try {
+            if (url == null) throw new IllegalArgumentException("bad request");
+            if (!url.startsWith("https://") && !url.startsWith("http://")) {
+                throw new IllegalArgumentException("unsupported url");
+            }
+            if (url.length() > 2048) throw new IllegalArgumentException("url too long");
+            String m = "GET".equalsIgnoreCase(method) ? "GET" : "POST";
+            conn = (HttpURLConnection) new URL(url).openConnection();
+            conn.setRequestMethod(m);
+            conn.setConnectTimeout(20000);
+            conn.setReadTimeout(180000);
+            conn.setUseCaches(false);
+            conn.setInstanceFollowRedirects(false);
+            conn.setRequestProperty("Accept", "application/json");
+            if (apiKey != null && !apiKey.isEmpty()) {
+                conn.setRequestProperty("Authorization", "Bearer " + apiKey);
+            }
+            if ("POST".equals(m)) {
+                if (body == null || body.getBytes(StandardCharsets.UTF_8).length > MAX_REQUEST_BYTES) {
+                    throw new IllegalArgumentException("request too large");
+                }
+                conn.setDoOutput(true);
+                conn.setRequestProperty("Content-Type", "application/json; charset=utf-8");
+                try (OutputStream os = conn.getOutputStream()) {
+                    os.write(body.getBytes(StandardCharsets.UTF_8));
+                    os.flush();
+                }
+            }
+            status = conn.getResponseCode();
+            InputStream stream = status >= 200 && status < 400 ? conn.getInputStream() : conn.getErrorStream();
+            text = stream == null ? "" : readLimited(stream);
+        } catch (Exception e) {
+            status = -1;
+            text = e.getClass().getSimpleName() + ": " + String.valueOf(e.getMessage());
+        } finally {
+            if (conn != null) conn.disconnect();
+        }
+
+        final int finalStatus = status;
+        final String finalText = text;
+        runOnUiThread(() -> {
+            if (webView == null) return;
+            String js = "window.__buffyHttpDone && window.__buffyHttpDone("
+                    + JSONObject.quote(id == null ? "" : id) + ","
+                    + finalStatus + ","
+                    + JSONObject.quote(finalText) + ")";
+            webView.evaluateJavascript(js, null);
+        });
+    }
+
+    /* ---------- Save a generated video to the device ---------- */
+
+    private void handleSaveVideo(String id, String url, String apiKey) {
+        boolean ok = false;
+        String message = "";
+        HttpURLConnection conn = null;
+        try {
+            if (url == null || !url.startsWith("https://")) throw new IllegalArgumentException("unsupported url");
+            conn = (HttpURLConnection) new URL(url).openConnection();
+            conn.setRequestMethod("GET");
+            conn.setConnectTimeout(20000);
+            conn.setReadTimeout(180000);
+            conn.setInstanceFollowRedirects(true);
+            conn.setUseCaches(false);
+            conn.setRequestProperty("User-Agent", "BuffyApp/" + appVersion());
+            if (apiKey != null && !apiKey.isEmpty()) {
+                conn.setRequestProperty("Authorization", "Bearer " + apiKey);
+            }
+            int status = conn.getResponseCode();
+            if (status < 200 || status >= 400) throw new IOException("HTTP " + status);
+            String fileName = "buffy-" + System.currentTimeMillis() + ".mp4";
+            if (Build.VERSION.SDK_INT >= 29) {
+                ContentValues values = new ContentValues();
+                values.put(MediaStore.Video.Media.DISPLAY_NAME, fileName);
+                values.put(MediaStore.Video.Media.MIME_TYPE, "video/mp4");
+                values.put(MediaStore.Video.Media.RELATIVE_PATH, "Movies/Buffy");
+                ContentResolver resolver = getContentResolver();
+                Uri target = resolver.insert(MediaStore.Video.Media.EXTERNAL_CONTENT_URI, values);
+                if (target == null) throw new IOException("cannot create file");
+                try (InputStream in = conn.getInputStream(); OutputStream out = resolver.openOutputStream(target)) {
+                    if (out == null) throw new IOException("cannot open output");
+                    copyLimited(in, out);
+                }
+                message = "Movies/Buffy/" + fileName;
+            } else {
+                File dir = new File(getExternalFilesDir(Environment.DIRECTORY_MOVIES), "Buffy");
+                if (!dir.exists() && !dir.mkdirs()) throw new IOException("cannot create folder");
+                File outFile = new File(dir, fileName);
+                try (InputStream in = conn.getInputStream(); OutputStream out = new FileOutputStream(outFile)) {
+                    copyLimited(in, out);
+                }
+                message = outFile.getAbsolutePath();
+            }
+            ok = true;
+        } catch (Exception e) {
+            message = e.getClass().getSimpleName() + ": " + String.valueOf(e.getMessage());
+        } finally {
+            if (conn != null) conn.disconnect();
+        }
+        final boolean finalOk = ok;
+        final String finalMessage = message;
+        runOnUiThread(() -> {
+            if (webView == null) return;
+            String js = "window.__buffyVideoSaved && window.__buffyVideoSaved("
+                    + JSONObject.quote(id == null ? "" : id) + ","
+                    + (finalOk ? "true" : "false") + ","
+                    + JSONObject.quote(finalMessage) + ")";
+            webView.evaluateJavascript(js, null);
+        });
+    }
+
+    private static void copyLimited(InputStream in, OutputStream out) throws IOException {
+        byte[] buf = new byte[32768];
+        int n;
+        long total = 0;
+        while ((n = in.read(buf)) != -1) {
+            out.write(buf, 0, n);
+            total += n;
+            if (total > MAX_UPDATE_BYTES) throw new IOException("file too large");
+        }
+        out.flush();
     }
 
     /* ---------- In-app updates from GitHub Releases ---------- */

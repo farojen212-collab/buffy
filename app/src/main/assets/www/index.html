@@ -463,6 +463,24 @@ button { cursor: pointer; }
 .update-row b { color: #dbe3fb; }
 .update-row .ghost-btn { padding: 7px 12px; font-size: 12.5px; }
 
+/* ---------- Media attachments & generated media ---------- */
+.attach-btn { flex-shrink: 0; width: 42px; height: 42px; }
+.attach-note { max-width: 800px; margin: 0 auto 6px; text-align: center; font-size: 11.5px; color: var(--muted); }
+.attachments { max-width: 800px; margin: 0 auto 8px; display: flex; flex-wrap: wrap; gap: 8px; }
+.attach-chip { position: relative; width: 64px; height: 64px; border-radius: 12px; overflow: hidden; border: 1px solid var(--border-strong); background: #0b1122; }
+.attach-chip img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.attach-chip .chip-badge { position: absolute; left: 3px; right: 3px; bottom: 3px; padding: 1px 4px; border-radius: 6px; background: rgba(4, 7, 15, 0.78); color: #dfe6ff; font-size: 9px; text-align: center; direction: ltr; }
+.attach-chip .chip-remove { position: absolute; top: 2px; right: 2px; width: 20px; height: 20px; border-radius: 50%; border: 0; background: rgba(4, 7, 15, 0.85); color: #fff; font-size: 11px; line-height: 20px; padding: 0; }
+.attach-chip.processing { display: grid; place-items: center; font-size: 10px; color: var(--muted); text-align: center; padding: 4px; }
+.bubble-media { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.bubble-media img { width: 104px; height: 104px; object-fit: cover; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.18); display: block; }
+.msg.user .bubble.has-media { padding: 8px; }
+.msg.user .bubble.has-media .bubble-text { padding: 4px 8px 2px; }
+.gen-media { display: block; margin-top: 10px; border-radius: 12px; border: 1px solid var(--border); max-width: 100%; }
+img.gen-media { max-height: 420px; object-fit: contain; background: #060912; }
+video.gen-media { width: 100%; max-height: 420px; background: #000; }
+.gen-link { display: inline-block; margin-top: 8px; font-size: 12px; color: #93b4ff; }
+
 /* ---------- Scrollbar ---------- */
 ::-webkit-scrollbar { width: 9px; height: 9px; }
 ::-webkit-scrollbar-track { background: transparent; }
@@ -586,7 +604,13 @@ button { cursor: pointer; }
       </section>
 
       <footer class="composer-wrap">
+        <div class="attach-note" id="attachNote" hidden></div>
+        <div class="attachments" id="attachments" hidden></div>
         <form class="composer" id="composer">
+          <button type="button" class="icon-btn attach-btn" id="attachBtn" aria-label="پیوست عکس یا ویدیو" data-i18n-aria="attach">
+            <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21.4 11.1 12.3 20.2a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5"/></svg>
+          </button>
+          <input type="file" id="fileInput" accept="image/*,video/*" multiple hidden>
           <textarea id="input" rows="1" placeholder="پیام خود را بنویسید…" data-i18n-placeholder="inputPlaceholder" autocomplete="off" enterkeyhint="send"></textarea>
           <button type="submit" class="send-btn" id="sendBtn" aria-label="ارسال" data-i18n-aria="send">
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4 20-7z"/></svg>
@@ -626,6 +650,10 @@ button { cursor: pointer; }
         <span data-i18n="presetLabel">سرویس آماده</span>
         <select id="presetSelect">
           <option value="" data-i18n="presetPlaceholder">انتخاب کنید (اختیاری)</option>
+          <option value="openrouter" data-i18n="presetOpenRouter">OpenRouter (رایگان)</option>
+          <option value="gemini" data-i18n="presetGemini">Google Gemini (رایگان)</option>
+          <option value="groq" data-i18n="presetGroq">Groq (رایگان)</option>
+          <option value="cerebras" data-i18n="presetCerebras">Cerebras (رایگان)</option>
           <option value="baseten">Baseten</option>
           <option value="openai">OpenAI</option>
           <option value="custom" data-i18n="custom">سفارشی</option>
@@ -651,6 +679,31 @@ button { cursor: pointer; }
           </button>
         </div>
         <small data-i18n="keyNote">کلید فقط در همین مرورگر ذخیره می‌شود و جایی ارسال نمی‌شود.</small>
+      </label>
+
+      <label class="field">
+        <span data-i18n="imageServiceLabel">تولید تصویر</span>
+        <select id="imageServiceSelect">
+          <option value="pollinations" data-i18n="imageServicePollinations">Pollinations (رایگان، بدون کلید)</option>
+          <option value="openrouter" data-i18n="imageServiceOpenRouter">OpenRouter (با کلید)</option>
+          <option value="off" data-i18n="imageServiceOff">خاموش</option>
+        </select>
+      </label>
+
+      <label class="field">
+        <span data-i18n="imageModelLabel">مدل تصویر OpenRouter</span>
+        <input type="text" id="imageModelInput" dir="ltr" placeholder="bytedance-seed/seedream-4.5">
+      </label>
+
+      <label class="field">
+        <span data-i18n="videoModelLabel">مدل ویدیو (OpenRouter)</span>
+        <input type="text" id="videoModelInput" dir="ltr" placeholder="google/veo-3.1">
+        <small data-i18n="videoModelNote">ساخت ویدیو به کلید OpenRouter و اعتبار حساب نیاز دارد.</small>
+      </label>
+
+      <label class="field">
+        <span data-i18n="openrouterKeyLabel">کلید OpenRouter (برای عکس و ویدیو)</span>
+        <input type="password" id="openrouterKeyInput" dir="ltr" placeholder="sk-or-v1-…" data-i18n-placeholder="openrouterKeyPlaceholder">
       </label>
 
       <label class="field">
@@ -763,6 +816,38 @@ button { cursor: pointer; }
       demoPlan: "یک برنامه پیشنهادی ۳۰ روزه:\n\n1. **هفته اول:** مبانی زبان، متغیرها، شرط‌ها و حلقه‌ها\n2. **هفته دوم:** توابع، آرایه‌ها و تمرین‌های کوچک\n3. **هفته سوم:** شیءگرایی، کار با فایل و API\n4. **هفته چهارم:** ساخت یک پروژه واقعی و انتشار آن\n\nهر روز حداقل ۳۰ دقیقه تمرین کنید.",
       demoFallback: "این یک پاسخ نمایشی است. برای دریافت پاسخ واقعی از مدل هوشمند، از **تنظیمات اتصال** آدرس API، نام مدل و کلید خود را وارد کنید.\n\nپرسش شما: «{prompt}»",
       demoNote: "\n\n---\n*حالت نمایشی: برای فعال کردن دستیار هوشمند، اتصال API را در تنظیمات وارد کنید.*",
+      attach: "پیوست عکس یا ویدیو",
+      removeMedia: "حذف",
+      processing: "در حال پردازش…",
+      mediaError: "خواندن فایل ممکن نشد.",
+      mediaTooMany: "حداکثر {n} فایل.",
+      mediaProgressVideo: "استخراج فریم {done} از {all}…",
+      videoFramesContext: "اینها فریم‌های نمونه ویدیوی کاربر است:",
+      generatingImage: "در حال ساخت تصویر…",
+      imageReady: "تصویر ساخته شد:",
+      openInBrowser: "باز کردن",
+      generatingVideo: "در حال ساخت ویدیو…",
+      videoReady: "ویدیو ساخته شد:",
+      videoSaved: "ویدیو ذخیره شد: {path}",
+      imageServiceLabel: "تولید تصویر",
+      imageServicePollinations: "Pollinations (رایگان، بدون کلید)",
+      imageServiceOpenRouter: "OpenRouter (با کلید)",
+      imageServiceOff: "خاموش",
+      imageModelLabel: "مدل تصویر OpenRouter",
+      videoModelLabel: "مدل ویدیو (OpenRouter)",
+      videoModelNote: "ساخت ویدیو به کلید OpenRouter و اعتبار حساب نیاز دارد.",
+      openrouterKeyLabel: "کلید OpenRouter (برای عکس و ویدیو)",
+      openrouterKeyPlaceholder: "sk-or-v1-…",
+      videoNoKey: "برای ساخت ویدیو، کلید OpenRouter را در تنظیمات وارد کنید.",
+      videoFailed: "ساخت ویدیو انجام نشد.",
+      genFailed: "ساخت تصویر انجام نشد.",
+      genTimeout: "زمان ساخت تمام شد. دوباره تلاش کنید.",
+      imageOff: "تولید تصویر خاموش است.",
+      openrouterKeyMissing: "کلید OpenRouter را در تنظیمات وارد کنید.",
+      presetOpenRouter: "OpenRouter (رایگان)",
+      presetGemini: "Google Gemini (رایگان)",
+      presetGroq: "Groq (رایگان)",
+      presetCerebras: "Cerebras (رایگان)",
     },
     en: {
       dir: "ltr",
@@ -846,6 +931,38 @@ button { cursor: pointer; }
       demoPlan: "A suggested 30-day plan:\n\n1. **Week 1:** Language basics, variables, conditions and loops\n2. **Week 2:** Functions, arrays and small exercises\n3. **Week 3:** Objects, files and APIs\n4. **Week 4:** Build a real project and publish it\n\nPractise at least 30 minutes every day.",
       demoFallback: "This is a demo answer. To get a real answer from the model, enter your API URL, model name and key in **Connection settings**.\n\nYour question: “{prompt}”",
       demoNote: "\n\n---\n*Demo mode: to turn on the smart assistant, enter the API connection in settings.*",
+      attach: "Attach image or video",
+      removeMedia: "Remove",
+      processing: "Processing…",
+      mediaError: "Could not read the file.",
+      mediaTooMany: "Up to {n} files.",
+      mediaProgressVideo: "Extracting frame {done} of {all}…",
+      videoFramesContext: "These are sample frames from the user's video:",
+      generatingImage: "Creating the image…",
+      imageReady: "Image created:",
+      openInBrowser: "Open",
+      generatingVideo: "Creating the video…",
+      videoReady: "Video created:",
+      videoSaved: "Video saved: {path}",
+      imageServiceLabel: "Image generation",
+      imageServicePollinations: "Pollinations (free, no key)",
+      imageServiceOpenRouter: "OpenRouter (with key)",
+      imageServiceOff: "Off",
+      imageModelLabel: "OpenRouter image model",
+      videoModelLabel: "Video model (OpenRouter)",
+      videoModelNote: "Video generation needs an OpenRouter key and account credit.",
+      openrouterKeyLabel: "OpenRouter key (for image and video)",
+      openrouterKeyPlaceholder: "sk-or-v1-…",
+      videoNoKey: "To create a video, enter an OpenRouter key in settings.",
+      videoFailed: "Video generation failed.",
+      genFailed: "Image generation failed.",
+      genTimeout: "Generation timed out. Try again.",
+      imageOff: "Image generation is off.",
+      openrouterKeyMissing: "Enter the OpenRouter key in settings.",
+      presetOpenRouter: "OpenRouter (Free)",
+      presetGemini: "Google Gemini (Free)",
+      presetGroq: "Groq (Free)",
+      presetCerebras: "Cerebras (Free)",
     },
     ar: {
       dir: "rtl",
@@ -929,6 +1046,38 @@ button { cursor: pointer; }
       demoPlan: "خطة مقترحة لـ 30 يوماً:\n\n1. **الأسبوع الأول:** أساسيات اللغة والمتغيرات والشروط والحلقات\n2. **الأسبوع الثاني:** الدوال والمصفوفات وتمارين صغيرة\n3. **الأسبوع الثالث:** الكائنات والملفات وواجهات API\n4. **الأسبوع الرابع:** بناء مشروع حقيقي ونشره\n\nتدرّب 30 دقيقة على الأقل كل يوم.",
       demoFallback: "هذه إجابة تجريبية. للحصول على إجابة حقيقية من النموذج، أدخل عنوان API واسم النموذج ومفتاحك في **إعدادات الاتصال**.\n\nسؤالك: «{prompt}»",
       demoNote: "\n\n---\n*الوضع التجريبي: لتفعيل المساعد الذكي أدخل اتصال API في الإعدادات.*",
+      attach: "إرفاق صورة أو فيديو",
+      removeMedia: "إزالة",
+      processing: "جارٍ المعالجة…",
+      mediaError: "تعذّر قراءة الملف.",
+      mediaTooMany: "حتى {n} ملفات.",
+      mediaProgressVideo: "استخراج الإطار {done} من {all}…",
+      videoFramesContext: "هذه إطارات نموذجية من فيديو المستخدم:",
+      generatingImage: "جارٍ إنشاء الصورة…",
+      imageReady: "تم إنشاء الصورة:",
+      openInBrowser: "فتح",
+      generatingVideo: "جارٍ إنشاء الفيديو…",
+      videoReady: "تم إنشاء الفيديو:",
+      videoSaved: "تم حفظ الفيديو: {path}",
+      imageServiceLabel: "توليد الصور",
+      imageServicePollinations: "Pollinations (مجاني، بدون مفتاح)",
+      imageServiceOpenRouter: "OpenRouter (بمفتاح)",
+      imageServiceOff: "إيقاف",
+      imageModelLabel: "نموذج صور OpenRouter",
+      videoModelLabel: "نموذج الفيديو (OpenRouter)",
+      videoModelNote: "إنشاء الفيديو يحتاج مفتاح OpenRouter ورصيداً في الحساب.",
+      openrouterKeyLabel: "مفتاح OpenRouter (للصور والفيديو)",
+      openrouterKeyPlaceholder: "sk-or-v1-…",
+      videoNoKey: "لإنشاء فيديو أدخل مفتاح OpenRouter في الإعدادات.",
+      videoFailed: "فشل إنشاء الفيديو.",
+      genFailed: "فشل إنشاء الصورة.",
+      genTimeout: "انتهى وقت الإنشاء. حاول مرة أخرى.",
+      imageOff: "توليد الصور متوقف.",
+      openrouterKeyMissing: "أدخل مفتاح OpenRouter في الإعدادات.",
+      presetOpenRouter: "OpenRouter (مجاني)",
+      presetGemini: "Google Gemini (مجاني)",
+      presetGroq: "Groq (مجاني)",
+      presetCerebras: "Cerebras (مجاني)",
     },
     fr: {
       dir: "ltr",
@@ -1012,6 +1161,38 @@ button { cursor: pointer; }
       demoPlan: "Un plan de 30 jours :\n\n1. **Semaine 1 :** bases du langage, variables, conditions et boucles\n2. **Semaine 2 :** fonctions, tableaux et petits exercices\n3. **Semaine 3 :** objets, fichiers et API\n4. **Semaine 4 :** créer un vrai projet et le publier\n\nPratiquez au moins 30 minutes par jour.",
       demoFallback: "Ceci est une réponse de démonstration. Pour une vraie réponse du modèle, saisissez l'URL de l'API, le nom du modèle et votre clé dans **Paramètres de connexion**.\n\nVotre question : « {prompt} »",
       demoNote: "\n\n---\n*Mode démo : pour activer l'assistant intelligent, saisissez la connexion API dans les paramètres.*",
+      attach: "Joindre une image ou une vidéo",
+      removeMedia: "Retirer",
+      processing: "Traitement…",
+      mediaError: "Impossible de lire le fichier.",
+      mediaTooMany: "{n} fichiers au maximum.",
+      mediaProgressVideo: "Extraction de l'image {done} sur {all}…",
+      videoFramesContext: "Voici des images extraites de la vidéo de l'utilisateur :",
+      generatingImage: "Création de l'image…",
+      imageReady: "Image créée :",
+      openInBrowser: "Ouvrir",
+      generatingVideo: "Création de la vidéo…",
+      videoReady: "Vidéo créée :",
+      videoSaved: "Vidéo enregistrée : {path}",
+      imageServiceLabel: "Génération d'images",
+      imageServicePollinations: "Pollinations (gratuit, sans clé)",
+      imageServiceOpenRouter: "OpenRouter (avec clé)",
+      imageServiceOff: "Désactivé",
+      imageModelLabel: "Modèle d'image OpenRouter",
+      videoModelLabel: "Modèle vidéo (OpenRouter)",
+      videoModelNote: "La création de vidéos nécessite une clé OpenRouter et du crédit.",
+      openrouterKeyLabel: "Clé OpenRouter (images et vidéos)",
+      openrouterKeyPlaceholder: "sk-or-v1-…",
+      videoNoKey: "Pour créer une vidéo, saisissez une clé OpenRouter dans les paramètres.",
+      videoFailed: "Échec de la création de la vidéo.",
+      genFailed: "Échec de la création de l'image.",
+      genTimeout: "Délai dépassé. Réessayez.",
+      imageOff: "La génération d'images est désactivée.",
+      openrouterKeyMissing: "Saisissez la clé OpenRouter dans les paramètres.",
+      presetOpenRouter: "OpenRouter (Gratuit)",
+      presetGemini: "Google Gemini (Gratuit)",
+      presetGroq: "Groq (Gratuit)",
+      presetCerebras: "Cerebras (Gratuit)",
     },
     de: {
       dir: "ltr",
@@ -1095,6 +1276,38 @@ button { cursor: pointer; }
       demoPlan: "Ein Vorschlag für 30 Tage:\n\n1. **Woche 1:** Sprachgrundlagen, Variablen, Bedingungen und Schleifen\n2. **Woche 2:** Funktionen, Arrays und kleine Übungen\n3. **Woche 3:** Objekte, Dateien und APIs\n4. **Woche 4:** Ein echtes Projekt bauen und veröffentlichen\n\nÜbe jeden Tag mindestens 30 Minuten.",
       demoFallback: "Das ist eine Demo-Antwort. Für eine echte Antwort vom Modell gib API-URL, Modellname und Schlüssel in den **Verbindungseinstellungen** ein.\n\nDeine Frage: „{prompt}“",
       demoNote: "\n\n---\n*Demo-Modus: Um den smarten Assistenten zu aktivieren, gib die API-Verbindung in den Einstellungen ein.*",
+      attach: "Bild oder Video anhängen",
+      removeMedia: "Entfernen",
+      processing: "Wird verarbeitet…",
+      mediaError: "Datei konnte nicht gelesen werden.",
+      mediaTooMany: "Höchstens {n} Dateien.",
+      mediaProgressVideo: "Frame {done} von {all} wird extrahiert…",
+      videoFramesContext: "Dies sind Beispielbilder aus dem Video des Nutzers:",
+      generatingImage: "Bild wird erstellt…",
+      imageReady: "Bild erstellt:",
+      openInBrowser: "Öffnen",
+      generatingVideo: "Video wird erstellt…",
+      videoReady: "Video erstellt:",
+      videoSaved: "Video gespeichert: {path}",
+      imageServiceLabel: "Bilderzeugung",
+      imageServicePollinations: "Pollinations (kostenlos, ohne Schlüssel)",
+      imageServiceOpenRouter: "OpenRouter (mit Schlüssel)",
+      imageServiceOff: "Aus",
+      imageModelLabel: "OpenRouter-Bildmodell",
+      videoModelLabel: "Videomodell (OpenRouter)",
+      videoModelNote: "Videoerstellung braucht einen OpenRouter-Schlüssel und Guthaben.",
+      openrouterKeyLabel: "OpenRouter-Schlüssel (für Bild und Video)",
+      openrouterKeyPlaceholder: "sk-or-v1-…",
+      videoNoKey: "Für ein Video gib einen OpenRouter-Schlüssel in den Einstellungen ein.",
+      videoFailed: "Videoerstellung fehlgeschlagen.",
+      genFailed: "Bilderstellung fehlgeschlagen.",
+      genTimeout: "Zeitüberschreitung. Versuche es erneut.",
+      imageOff: "Bilderzeugung ist aus.",
+      openrouterKeyMissing: "Gib den OpenRouter-Schlüssel in den Einstellungen ein.",
+      presetOpenRouter: "OpenRouter (Kostenlos)",
+      presetGemini: "Google Gemini (Kostenlos)",
+      presetGroq: "Groq (Kostenlos)",
+      presetCerebras: "Cerebras (Kostenlos)",
     },
     ru: {
       dir: "ltr",
@@ -1178,6 +1391,38 @@ button { cursor: pointer; }
       demoPlan: "План на 30 дней:\n\n1. **Неделя 1:** основы языка, переменные, условия и циклы\n2. **Неделя 2:** функции, массивы и небольшие упражнения\n3. **Неделя 3:** объекты, файлы и API\n4. **Неделя 4:** сделать настоящий проект и опубликовать его\n\nЗанимайтесь не менее 30 минут каждый день.",
       demoFallback: "Это демо-ответ. Чтобы получить настоящий ответ от модели, укажите URL API, название модели и ключ в **Настройках подключения**.\n\nВаш вопрос: «{prompt}»",
       demoNote: "\n\n---\n*Демо-режим: чтобы включить умного ассистента, укажите подключение API в настройках.*",
+      attach: "Прикрепить фото или видео",
+      removeMedia: "Убрать",
+      processing: "Обработка…",
+      mediaError: "Не удалось прочитать файл.",
+      mediaTooMany: "Не более {n} файлов.",
+      mediaProgressVideo: "Извлечение кадра {done} из {all}…",
+      videoFramesContext: "Это примеры кадров из видео пользователя:",
+      generatingImage: "Создаю изображение…",
+      imageReady: "Изображение создано:",
+      openInBrowser: "Открыть",
+      generatingVideo: "Создаю видео…",
+      videoReady: "Видео создано:",
+      videoSaved: "Видео сохранено: {path}",
+      imageServiceLabel: "Генерация изображений",
+      imageServicePollinations: "Pollinations (бесплатно, без ключа)",
+      imageServiceOpenRouter: "OpenRouter (с ключом)",
+      imageServiceOff: "Выкл.",
+      imageModelLabel: "Модель изображений OpenRouter",
+      videoModelLabel: "Видеомодель (OpenRouter)",
+      videoModelNote: "Для видео нужны ключ OpenRouter и средства на счёте.",
+      openrouterKeyLabel: "Ключ OpenRouter (для фото и видео)",
+      openrouterKeyPlaceholder: "sk-or-v1-…",
+      videoNoKey: "Для видео укажите ключ OpenRouter в настройках.",
+      videoFailed: "Не удалось создать видео.",
+      genFailed: "Не удалось создать изображение.",
+      genTimeout: "Время ожидания истекло. Попробуйте снова.",
+      imageOff: "Генерация изображений выключена.",
+      openrouterKeyMissing: "Укажите ключ OpenRouter в настройках.",
+      presetOpenRouter: "OpenRouter (Бесплатно)",
+      presetGemini: "Google Gemini (Бесплатно)",
+      presetGroq: "Groq (Бесплатно)",
+      presetCerebras: "Cerebras (Бесплатно)",
     },
     he: {
       dir: "rtl",
@@ -1261,6 +1506,38 @@ button { cursor: pointer; }
       demoPlan: "תוכנית מוצעת ל-30 יום:\n\n1. **שבוע 1:** יסודות השפה, משתנים, תנאים ולולאות\n2. **שבוע 2:** פונקציות, מערכים ותרגילים קטנים\n3. **שבוע 3:** אובייקטים, קבצים ו-API\n4. **שבוע 4:** לבנות פרויקט אמיתי ולפרסם אותו\n\nתרגל לפחות 30 דקות בכל יום.",
       demoFallback: "זאת תשובת הדגמה. כדי לקבל תשובה אמיתית מהדגם, הזן את כתובת ה-API, שם הדגם והמפתח שלך ב**הגדרות החיבור**.\n\nהשאלה שלך: «{prompt}»",
       demoNote: "\n\n---\n*מצב הדגמה: כדי להפעיל את העוזר החכם, הזן את חיבור ה-API בהגדרות.*",
+      attach: "צרף תמונה או סרטון",
+      removeMedia: "הסר",
+      processing: "מעבד…",
+      mediaError: "לא ניתן לקרוא את הקובץ.",
+      mediaTooMany: "עד {n} קבצים.",
+      mediaProgressVideo: "מחלץ פריים {done} מתוך {all}…",
+      videoFramesContext: "אלה פריימים לדוגמה מהסרטון של המשתמש:",
+      generatingImage: "יוצר תמונה…",
+      imageReady: "התמונה נוצרה:",
+      openInBrowser: "פתח",
+      generatingVideo: "יוצר סרטון…",
+      videoReady: "הסרטון נוצר:",
+      videoSaved: "הסרטון נשמר: {path}",
+      imageServiceLabel: "יצירת תמונות",
+      imageServicePollinations: "Pollinations (חינם, בלי מפתח)",
+      imageServiceOpenRouter: "OpenRouter (עם מפתח)",
+      imageServiceOff: "כבוי",
+      imageModelLabel: "דגם תמונות של OpenRouter",
+      videoModelLabel: "דגם סרטונים (OpenRouter)",
+      videoModelNote: "יצירת סרטונים דורשת מפתח OpenRouter ויתרת אשראי.",
+      openrouterKeyLabel: "מפתח OpenRouter (לתמונות וסרטונים)",
+      openrouterKeyPlaceholder: "sk-or-v1-…",
+      videoNoKey: "ליצירת סרטון הזן מפתח OpenRouter בהגדרות.",
+      videoFailed: "יצירת הסרטון נכשלה.",
+      genFailed: "יצירת התמונה נכשלה.",
+      genTimeout: "הזמן עבר. נסה שוב.",
+      imageOff: "יצירת תמונות כבויה.",
+      openrouterKeyMissing: "הזן את מפתח OpenRouter בהגדרות.",
+      presetOpenRouter: "OpenRouter (חינם)",
+      presetGemini: "Google Gemini (חינם)",
+      presetGroq: "Groq (חינם)",
+      presetCerebras: "Cerebras (חינם)",
     },
   };
 
@@ -1292,15 +1569,25 @@ button { cursor: pointer; }
   }
 
   const PRESETS = {
+    openrouter: { baseUrl: "https://openrouter.ai/api/v1", model: "nvidia/nemotron-3.5-super-vl:free" },
+    gemini: { baseUrl: "https://generativelanguage.googleapis.com/v1beta/openai", model: "gemini-3.8-flash" },
+    groq: { baseUrl: "https://api.groq.com/openai/v1", model: "qwen/qwen3.8-27b" },
+    cerebras: { baseUrl: "https://api.cerebras.ai/v1", model: "qwen-3.8-27b" },
     baseten: { baseUrl: "https://inference.baseten.co/v1", model: "deepseek-ai/DeepSeek-V4" },
     openai: { baseUrl: "https://api.openai.com/v1", model: "gpt-4o-mini" },
     custom: { baseUrl: "", model: "" },
   };
+  const OPENROUTER_BASE = "https://openrouter.ai/api/v1";
+  const POLLINATIONS_IMAGE = "https://image.pollinations.ai/prompt/";
+  const IMAGE_MAX_SIDE = 1280;
+  const FRAME_MAX_SIDE = 768;
+  const MAX_ATTACHMENTS = 6;
+  const MAX_FRAMES = 6;
 
   const state = {
     chats: [],
     activeId: null,
-    settings: { baseUrl: "", model: "", apiKey: "", systemPrompt: "", language: "system" },
+    settings: { baseUrl: "", model: "", apiKey: "", systemPrompt: "", language: "system", imageService: "pollinations", imageModel: "bytedance-seed/seedream-4.5", videoModel: "google/veo-3.1", openrouterKey: "" },
     busy: false,
   };
 
@@ -1334,6 +1621,14 @@ button { cursor: pointer; }
     toggleKeyBtn: $("#toggleKeyBtn"),
     systemPromptInput: $("#systemPromptInput"),
     languageSelect: $("#languageSelect"),
+    imageServiceSelect: $("#imageServiceSelect"),
+    imageModelInput: $("#imageModelInput"),
+    videoModelInput: $("#videoModelInput"),
+    openrouterKeyInput: $("#openrouterKeyInput"),
+    attachments: $("#attachments"),
+    attachNote: $("#attachNote"),
+    attachBtn: $("#attachBtn"),
+    fileInput: $("#fileInput"),
     updateBar: $("#updateBar"),
     updateText: $("#updateText"),
     updateSub: $("#updateSub"),
@@ -1407,6 +1702,53 @@ button { cursor: pointer; }
         reject(err);
       }
     });
+  }
+
+  /* ---------- Generic HTTP (native bridge when available, fetch otherwise) ---------- */
+  const httpPending = new Map();
+
+  window.__buffyHttpDone = function (id, status, body) {
+    const handler = httpPending.get(id);
+    if (!handler) return;
+    httpPending.delete(id);
+    try { handler(status, body); } catch (err) { console.error(err); }
+  };
+
+  function httpRequest(method, url, apiKey, body) {
+    return new Promise((resolve, reject) => {
+      const done = (status, text) => {
+        if (status < 0) { reject(new Error(text || t("nativeConnFail"))); return; }
+        resolve({ status: status, text: text || "" });
+      };
+      if (nativeBridge && typeof nativeBridge.request === "function") {
+        const id = uid();
+        httpPending.set(id, done);
+        try {
+          nativeBridge.request(id, method, url, apiKey || "", body ? JSON.stringify(body) : "");
+        } catch (err) {
+          httpPending.delete(id);
+          reject(err);
+        }
+        return;
+      }
+      const headers = { Accept: "application/json" };
+      if (apiKey) headers.Authorization = "Bearer " + apiKey;
+      if (body) headers["Content-Type"] = "application/json";
+      fetch(url, { method: method, headers: headers, body: body ? JSON.stringify(body) : undefined })
+        .then((r) => r.text().then((text) => done(r.status, text)))
+        .catch((err) => reject(err));
+    });
+  }
+
+  function parseJson(text) {
+    try { return JSON.parse(text || "{}"); } catch (_) { return null; }
+  }
+
+  function httpError(res) {
+    const data = parseJson(res.text);
+    let detail = data && data.error && (data.error.message || (typeof data.error === "string" ? data.error : ""));
+    if (!detail) detail = (res.text || "").slice(0, 200);
+    return new Error("HTTP " + res.status + (detail ? " — " + String(detail).slice(0, 220) : ""));
   }
 
   /* ---------- In-app updates (GitHub Releases) ---------- */
@@ -1602,12 +1944,21 @@ button { cursor: pointer; }
           apiKey: s.apiKey || "",
           systemPrompt: s.systemPrompt || "",
           language: s.language || "system",
+          imageService: s.imageService || "pollinations",
+          imageModel: s.imageModel || "bytedance-seed/seedream-4.5",
+          videoModel: s.videoModel || "google/veo-3.1",
+          openrouterKey: s.openrouterKey || "",
         };
       }
     } catch (_) {}
     if (state.chats.length) state.activeId = state.chats[0].id;
   }
   function saveChats() {
+    try { localStorage.setItem(STORAGE_CHATS, JSON.stringify(state.chats)); return; } catch (_) {}
+    // Too much media for localStorage: drop attachments from stored history and retry.
+    for (const chat of state.chats) {
+      for (const m of chat.messages) { delete m.images; delete m.frames; }
+    }
     try { localStorage.setItem(STORAGE_CHATS, JSON.stringify(state.chats)); } catch (_) {}
   }
   function saveSettings() {
@@ -1744,7 +2095,7 @@ button { cursor: pointer; }
     els.connStatus.querySelector(".status-text").textContent = configured ? t("connected") : t("demoMode");
   }
 
-  function messageNode(role, content, { error = false } = {}) {
+  function messageNode(role, content, { error = false, images = null, frames = null, generated = null } = {}) {
     const wrap = document.createElement("div");
     wrap.className = "msg " + role;
 
@@ -1756,9 +2107,25 @@ button { cursor: pointer; }
     body.className = "msg-body";
 
     const bubble = document.createElement("div");
+    const mediaList = (images || []).concat(frames || []);
     bubble.className = "bubble" + (error ? " error-bubble" : "");
     if (role === "assistant") {
       bubble.innerHTML = renderMarkdown(content);
+      if (generated) appendGenerated(bubble, generated);
+    } else if (mediaList.length) {
+      bubble.classList.add("has-media");
+      const txt = document.createElement("div");
+      txt.className = "bubble-text";
+      txt.textContent = content;
+      const mediaWrap = document.createElement("div");
+      mediaWrap.className = "bubble-media";
+      mediaList.forEach((src) => {
+        const im = document.createElement("img");
+        im.src = src;
+        im.alt = "attachment";
+        mediaWrap.appendChild(im);
+      });
+      bubble.append(txt, mediaWrap);
     } else {
       bubble.textContent = content;
     }
@@ -1774,11 +2141,9 @@ button { cursor: pointer; }
     els.welcome.hidden = hasMessages;
     if (!hasMessages) return;
     for (const msg of chat.messages) {
-      if (msg.role === "assistant" && msg.error) {
-        els.messages.appendChild(messageNode("assistant", msg.content, { error: true }).wrap);
-      } else {
-        els.messages.appendChild(messageNode(msg.role, msg.content).wrap);
-      }
+      const opts = { images: msg.images, frames: msg.frames, generated: msg.generated };
+      if (msg.role === "assistant" && msg.error) opts.error = true;
+      els.messages.appendChild(messageNode(msg.role, msg.content, opts).wrap);
     }
     scrollToBottom(true);
   }
@@ -1846,7 +2211,23 @@ button { cursor: pointer; }
     if (chat.messages.length === 0) {
       chat.title = prompt.length > 42 ? prompt.slice(0, 42) + "…" : prompt;
     }
-    chat.messages.push({ role: "user", content: prompt, ts: Date.now() });
+    const attached = pendingMedia.filter((m) => m.kind === "image" || m.kind === "video");
+    pendingMedia = [];
+    renderAttachments();
+    setComposerNote("");
+    const userMsg = { role: "user", content: prompt, ts: Date.now() };
+    if (attached.length) {
+      const imgList = [];
+      const frameList = [];
+      attached.forEach((m) => {
+        if (m.kind === "image") imgList.push(m.preview);
+        else if (m.kind === "video") frameList.push.apply(frameList, m.frames);
+      });
+      if (imgList.length) userMsg.images = imgList;
+      if (frameList.length) userMsg.frames = frameList;
+    }
+    chat.messages.push(userMsg);
+    const generation = attached.length ? null : detectGeneration(prompt);
     saveChats();
     renderChatList();
     renderHeader();
@@ -1864,9 +2245,20 @@ button { cursor: pointer; }
 
     let answer = "";
     let isError = false;
+    let generated = null;
 
     try {
-      if (!isConfigured()) {
+      if (generation && generation.kind === "image" && (state.settings.imageService || "pollinations") !== "off") {
+        node.bubble.textContent = t("generatingImage");
+        generated = await generateImage(generation.prompt);
+        answer = t("imageReady");
+      } else if (generation && generation.kind === "video") {
+        node.bubble.textContent = t("generatingVideo");
+        generated = await generateVideo(generation.prompt, (st) => {
+          node.bubble.textContent = t("generatingVideo") + (st ? " · " + st : "");
+        });
+        answer = generated.saved ? t("videoSaved", { path: generated.saved }) : t("videoReady");
+      } else if (!isConfigured()) {
         answer = await demoReply(prompt, (partial) => {
           node.bubble.innerHTML = renderMarkdown(partial);
           scrollToBottom();
@@ -1879,12 +2271,16 @@ button { cursor: pointer; }
       }
     } catch (err) {
       isError = true;
-      answer = t("connError", { err: err && err.message ? err.message : String(err) });
+      const message = err && err.message ? err.message : String(err);
+      answer = generation ? message : t("connError", { err: message });
     }
 
     node.bubble.className = "bubble" + (isError ? " error-bubble" : "");
     node.bubble.innerHTML = renderMarkdown(answer);
-    chat.messages.push({ role: "assistant", content: answer, ts: Date.now(), error: isError || undefined });
+    if (generated) appendGenerated(node.bubble, generated);
+    const replyMsg = { role: "assistant", content: answer, ts: Date.now(), error: isError || undefined };
+    if (generated) replyMsg.generated = generated;
+    chat.messages.push(replyMsg);
     saveChats();
     scrollToBottom();
     setBusy(false);
@@ -1927,7 +2323,7 @@ button { cursor: pointer; }
       stream: true,
       messages: [
         { role: "system", content: state.settings.systemPrompt || t("defaultPrompt") },
-        ...messages.map((m) => ({ role: m.role, content: m.content })),
+        ...messages.map((m) => ({ role: m.role, content: buildMessageContent(m) })),
       ],
     };
 
@@ -1989,6 +2385,363 @@ button { cursor: pointer; }
     return full;
   }
 
+  /* ---------- Media attachments: images and video frames ---------- */
+  let pendingMedia = [];
+
+  function setComposerNote(text) {
+    if (!text) { els.attachNote.hidden = true; els.attachNote.textContent = ""; return; }
+    els.attachNote.hidden = false;
+    els.attachNote.textContent = text;
+  }
+
+  function loadImageFile(file) {
+    return new Promise((resolve, reject) => {
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => { URL.revokeObjectURL(url); resolve(img); };
+      img.onerror = () => { URL.revokeObjectURL(url); reject(new Error(t("mediaError"))); };
+      img.src = url;
+    });
+  }
+
+  async function compressImage(file) {
+    const img = await loadImageFile(file);
+    const sw = img.naturalWidth || img.width;
+    const sh = img.naturalHeight || img.height;
+    const scale = Math.min(1, IMAGE_MAX_SIDE / Math.max(sw, sh));
+    const w = Math.max(1, Math.round(sw * scale));
+    const h = Math.max(1, Math.round(sh * scale));
+    const canvas = document.createElement("canvas");
+    canvas.width = w; canvas.height = h;
+    const ctx = canvas.getContext("2d");
+    ctx.fillStyle = "#000";
+    ctx.fillRect(0, 0, w, h);
+    ctx.drawImage(img, 0, 0, w, h);
+    let q = 0.86;
+    let out = canvas.toDataURL("image/jpeg", q);
+    while (out.length > 900 * 1024 && q > 0.45) { q -= 0.12; out = canvas.toDataURL("image/jpeg", q); }
+    return out;
+  }
+
+  function captureFrame(video, maxSide, quality) {
+    const sw = video.videoWidth || 16;
+    const sh = video.videoHeight || 9;
+    const scale = Math.min(1, maxSide / Math.max(sw, sh));
+    const w = Math.max(1, Math.round(sw * scale));
+    const h = Math.max(1, Math.round(sh * scale));
+    const canvas = document.createElement("canvas");
+    canvas.width = w; canvas.height = h;
+    canvas.getContext("2d").drawImage(video, 0, 0, w, h);
+    return canvas.toDataURL("image/jpeg", quality);
+  }
+
+  async function extractVideoFrames(file, onProgress) {
+    const url = URL.createObjectURL(file);
+    const video = document.createElement("video");
+    video.muted = true;
+    video.playsInline = true;
+    video.preload = "auto";
+    video.src = url;
+    try {
+      await new Promise((resolve, reject) => {
+        const timer = setTimeout(() => reject(new Error(t("mediaError"))), 25000);
+        video.onloadedmetadata = () => { clearTimeout(timer); resolve(); };
+        video.onerror = () => { clearTimeout(timer); reject(new Error(t("mediaError"))); };
+      });
+      const duration = isFinite(video.duration) && video.duration > 0 ? video.duration : 0;
+      let count = duration ? Math.min(MAX_FRAMES, Math.max(1, Math.round(duration / 4))) : 4;
+      if (duration && count < 2) count = 2;
+      const frames = [];
+      for (let i = 0; i < count; i++) {
+        const time = duration ? (duration * (i + 0.5)) / count : i * 2;
+        await new Promise((resolve) => {
+          let done = false;
+          const finish = () => { if (done) return; done = true; clearTimeout(timer); resolve(); };
+          const timer = setTimeout(finish, 12000);
+          video.onseeked = finish;
+          try {
+            video.currentTime = duration ? Math.min(time, Math.max(0, duration - 0.05)) : time;
+          } catch (_) { finish(); }
+        });
+        if (!video.videoWidth) continue;
+        frames.push(captureFrame(video, FRAME_MAX_SIDE, 0.7));
+        if (onProgress) onProgress(frames.length, count);
+        if (frames.length >= MAX_FRAMES) break;
+      }
+      if (!frames.length) throw new Error(t("mediaError"));
+      return { frames: frames, duration: duration };
+    } finally {
+      video.removeAttribute("src");
+      try { video.load(); } catch (_) {}
+      URL.revokeObjectURL(url);
+    }
+  }
+
+  function renderAttachments() {
+    if (!pendingMedia.length) {
+      els.attachments.hidden = true;
+      els.attachments.innerHTML = "";
+      return;
+    }
+    els.attachments.hidden = false;
+    els.attachments.innerHTML = "";
+    pendingMedia.forEach((item, idx) => {
+      const chip = document.createElement("div");
+      if (item.kind === "loading") {
+        chip.className = "attach-chip processing";
+        chip.textContent = t("processing");
+        els.attachments.appendChild(chip);
+        return;
+      }
+      chip.className = "attach-chip";
+      const img = document.createElement("img");
+      img.src = item.preview;
+      img.alt = item.kind;
+      const rm = document.createElement("button");
+      rm.type = "button";
+      rm.className = "chip-remove";
+      rm.textContent = "✕";
+      rm.setAttribute("aria-label", t("removeMedia"));
+      rm.addEventListener("click", () => {
+        const i = pendingMedia.indexOf(item);
+        if (i >= 0) pendingMedia.splice(i, 1);
+        renderAttachments();
+      });
+      chip.appendChild(img);
+      if (item.kind === "video") {
+        const badge = document.createElement("span");
+        badge.className = "chip-badge";
+        badge.textContent = "▶ " + item.frames.length;
+        chip.appendChild(badge);
+      }
+      chip.appendChild(rm);
+      els.attachments.appendChild(chip);
+    });
+  }
+
+  async function addMediaFiles(fileList) {
+    const files = Array.from(fileList || []);
+    if (!files.length) return;
+    if (pendingMedia.length + files.length > MAX_ATTACHMENTS) {
+      setComposerNote(t("mediaTooMany", { n: MAX_ATTACHMENTS }));
+    }
+    for (const file of files) {
+      if (pendingMedia.length >= MAX_ATTACHMENTS) break;
+      const type = String(file.type || "");
+      const isVideo = type.indexOf("video/") === 0;
+      const isImage = type.indexOf("image/") === 0;
+      if (!isVideo && !isImage) continue;
+      const placeholder = { kind: "loading", preview: "", frames: [] };
+      pendingMedia.push(placeholder);
+      renderAttachments();
+      setComposerNote(t("processing"));
+      try {
+        if (isVideo) {
+          const res = await extractVideoFrames(file, (done, all) => {
+            setComposerNote(t("mediaProgressVideo", { done: done, all: all }));
+          });
+          placeholder.kind = "video";
+          placeholder.preview = res.frames[0];
+          placeholder.frames = res.frames;
+          placeholder.duration = res.duration;
+        } else {
+          const dataUrl = await compressImage(file);
+          placeholder.kind = "image";
+          placeholder.preview = dataUrl;
+          placeholder.frames = [dataUrl];
+        }
+        setComposerNote("");
+      } catch (_) {
+        const i = pendingMedia.indexOf(placeholder);
+        if (i >= 0) pendingMedia.splice(i, 1);
+        setComposerNote(t("mediaError"));
+      }
+      renderAttachments();
+    }
+  }
+
+  /* ---------- Image and video generation ---------- */
+  const GEN_PATTERNS = {
+    video: [
+      /(?:ویدیو|فیلم|کلیپ)[^\n]{0,40}(?:بساز|تولید کن|درست کن)/,
+      /(?:بساز|تولید کن|درست کن|تولید|ساخت)[^\n]{0,20}(?:ویدیو|فیلم|کلیپ)/,
+      /\b(?:generate|create|make)\b[^\n]{0,30}\b(?:video|clip|movie)s?\b/i,
+      /\bvideo\s*[:：]/i,
+      /(?:أنشئ|انشئ|ولّد|اصنع)[^\n]{0,20}(?:فيديو|فیدیو|مقطع)/,
+      /(?:génère|genere|crée|cree)[^\n]{0,30}(?:vidéo|video|clip)/i,
+      /(?:erstelle|generiere)[^\n]{0,30}(?:video|clip)/i,
+      /(?:создай|сгенерируй)[^\n]{0,30}(?:видео|ролик|клип)/i,
+      /(?:צור|הפק)[^\n]{0,20}(?:סרטון|וידאו)/,
+    ],
+    image: [
+      /(?:عکس|تصویر|نقاشی)[^\n]{0,40}(?:بساز|بکش|تولید کن|درست کن)/,
+      /(?:بساز|بکش|تولید کن|درست کن|تولید|ساخت)[^\n]{0,20}(?:عکس|تصویر|نقاشی)/,
+      /\b(?:generate|create|make|draw)\b[^\n]{0,30}\b(?:image|picture|photo|drawing|illustration)s?\b/i,
+      /\bimage\s*[:：]/i,
+      /(?:ارسم|أنشئ|انشئ|ولّد)[^\n]{0,20}(?:صورة|صوره|رسماً|رسم)/,
+      /(?:génère|genere|crée|cree|dessine)[^\n]{0,30}(?:image|photo|dessin)/i,
+      /(?:erstelle|zeichne|generiere)[^\n]{0,30}(?:bild|foto|zeichnung)/i,
+      /(?:нарисуй|сгенерируй|создай)[^\n]{0,30}(?:изображение|картинку|фото|рисунок)/i,
+      /(?:צור|צייר|הפק)[^\n]{0,20}(?:תמונה|ציור)/,
+    ],
+  };
+
+  function cleanGenPrompt(text) {
+    const p = String(text || "").trim();
+    const m = p.match(/^[^\s:：]{1,16}\s*[:：]\s*([\s\S]+)$/);
+    return m ? m[1].trim() : p;
+  }
+
+  function detectGeneration(prompt) {
+    for (const re of GEN_PATTERNS.video) {
+      if (re.test(prompt)) return { kind: "video", prompt: cleanGenPrompt(prompt) };
+    }
+    for (const re of GEN_PATTERNS.image) {
+      if (re.test(prompt)) return { kind: "image", prompt: cleanGenPrompt(prompt) };
+    }
+    return null;
+  }
+
+  function openrouterKey() {
+    const s = state.settings;
+    if (s.openrouterKey) return s.openrouterKey;
+    if ((s.baseUrl || "").indexOf("openrouter.ai") !== -1) return s.apiKey;
+    return "";
+  }
+
+  function preloadImage(url, timeoutMs) {
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      const timer = setTimeout(() => reject(new Error(t("genTimeout"))), timeoutMs || 90000);
+      img.onload = () => { clearTimeout(timer); resolve(); };
+      img.onerror = () => { clearTimeout(timer); reject(new Error(t("genFailed"))); };
+      img.src = url;
+    });
+  }
+
+  async function generateImage(prompt) {
+    const service = state.settings.imageService || "pollinations";
+    if (service === "off") throw new Error(t("imageOff"));
+    if (service === "openrouter") {
+      const key = openrouterKey();
+      if (!key) throw new Error(t("openrouterKeyMissing"));
+      const model = (state.settings.imageModel || "bytedance-seed/seedream-4.5").trim();
+      const res = await httpRequest("POST", OPENROUTER_BASE + "/images/generations", key, {
+        model: model, prompt: prompt, response_format: "url",
+      });
+      if (res.status < 200 || res.status >= 300) throw httpError(res);
+      const data = parseJson(res.text);
+      const item = data && data.data && data.data[0];
+      if (!item) throw new Error(t("genFailed"));
+      if (item.url) return { kind: "image", url: item.url };
+      if (item.b64_json) return { kind: "image", url: "data:image/png;base64," + item.b64_json };
+      throw new Error(t("genFailed"));
+    }
+    const url = POLLINATIONS_IMAGE + encodeURIComponent(prompt) +
+      "?width=1024&height=1024&nologo=true&seed=" + Math.floor(Math.random() * 1e9);
+    await preloadImage(url, 90000);
+    return { kind: "image", url: url };
+  }
+
+  const videoSavePending = new Map();
+  window.__buffyVideoSaved = function (id, ok, message) {
+    const cb = videoSavePending.get(id);
+    if (!cb) return;
+    videoSavePending.delete(id);
+    cb(ok, message);
+  };
+
+  function nativeSaveVideo(url, apiKey) {
+    return new Promise((resolve) => {
+      if (!(nativeBridge && typeof nativeBridge.saveVideo === "function")) {
+        resolve({ ok: false, message: "" });
+        return;
+      }
+      const id = uid();
+      videoSavePending.set(id, (ok, message) => resolve({ ok: !!ok, message: message || "" }));
+      try {
+        nativeBridge.saveVideo(id, url, apiKey || "");
+      } catch (_) {
+        videoSavePending.delete(id);
+        resolve({ ok: false, message: "" });
+      }
+    });
+  }
+
+  async function generateVideo(prompt, onStatus) {
+    const key = openrouterKey();
+    if (!key) throw new Error(t("videoNoKey"));
+    const model = (state.settings.videoModel || "google/veo-3.1").trim();
+    const res = await httpRequest("POST", OPENROUTER_BASE + "/videos", key, { model: model, prompt: prompt });
+    if (res.status < 200 || res.status >= 300) throw httpError(res);
+    const job = parseJson(res.text) || {};
+    if (!job.id) throw new Error(t("videoFailed"));
+    const pollUrl = job.polling_url || (OPENROUTER_BASE + "/videos/" + encodeURIComponent(job.id));
+    const terminal = { failed: 1, cancelled: 1, expired: 1 };
+    for (let i = 0; i < 120; i++) {
+      await sleep(i === 0 ? 8000 : 10000);
+      const r = await httpRequest("GET", pollUrl, key, null);
+      if (r.status < 200 || r.status >= 300) throw httpError(r);
+      const st = parseJson(r.text) || {};
+      if (onStatus) onStatus(st.status || "");
+      if (st.status === "completed") {
+        const signed = Array.isArray(st.urls) && st.urls[0];
+        const unsigned = Array.isArray(st.unsigned_urls) && st.unsigned_urls[0];
+        if (signed) return { kind: "video", url: signed };
+        if (unsigned) {
+          if (nativeBridge && typeof nativeBridge.saveVideo === "function") {
+            const saved = await nativeSaveVideo(unsigned, key);
+            if (saved.ok) return { kind: "video", saved: saved.message };
+            throw new Error(t("videoFailed") + (saved.message ? " — " + saved.message.slice(0, 160) : ""));
+          }
+          return { kind: "video", url: unsigned };
+        }
+        throw new Error(t("videoFailed"));
+      }
+      if (terminal[st.status]) {
+        throw new Error(t("videoFailed") + (st.error ? " — " + String(st.error).slice(0, 160) : ""));
+      }
+    }
+    throw new Error(t("genTimeout"));
+  }
+
+  function appendGenerated(bubble, gen) {
+    if (!gen) return;
+    if (gen.kind === "image" && gen.url) {
+      const img = document.createElement("img");
+      img.className = "gen-media";
+      img.src = gen.url;
+      img.alt = "generated image";
+      img.loading = "lazy";
+      bubble.appendChild(img);
+      const a = document.createElement("a");
+      a.className = "gen-link";
+      a.href = gen.url;
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+      a.textContent = t("openInBrowser");
+      bubble.appendChild(a);
+    } else if (gen.kind === "video" && gen.url) {
+      const v = document.createElement("video");
+      v.className = "gen-media";
+      v.controls = true;
+      v.playsInline = true;
+      v.preload = "metadata";
+      v.src = gen.url;
+      bubble.appendChild(v);
+    }
+  }
+
+  function buildMessageContent(m) {
+    const imgs = (m.images || []).concat(m.frames || []);
+    if (!imgs.length) return m.content;
+    let text = m.content || "";
+    if (m.frames && m.frames.length) text += "\n\n(" + t("videoFramesContext", { n: m.frames.length }) + ")";
+    const parts = [{ type: "text", text: text }];
+    imgs.forEach((url) => parts.push({ type: "image_url", image_url: { url: url } }));
+    return parts;
+  }
+
   /* ---------- Input ---------- */
   function autoResize() {
     els.input.style.height = "auto";
@@ -2002,6 +2755,10 @@ button { cursor: pointer; }
     els.apiKeyInput.value = state.settings.apiKey;
     els.systemPromptInput.value = state.settings.systemPrompt || t("defaultPrompt");
     els.languageSelect.value = state.settings.language || "system";
+    els.imageServiceSelect.value = state.settings.imageService || "pollinations";
+    els.imageModelInput.value = state.settings.imageModel || "bytedance-seed/seedream-4.5";
+    els.videoModelInput.value = state.settings.videoModel || "google/veo-3.1";
+    els.openrouterKeyInput.value = state.settings.openrouterKey || "";
     els.apiKeyInput.type = "password";
     els.presetSelect.value = "";
   }
@@ -2022,6 +2779,10 @@ button { cursor: pointer; }
     state.settings.apiKey = els.apiKeyInput.value.trim();
     state.settings.systemPrompt = isDefaultPrompt ? "" : promptInput;
     state.settings.language = els.languageSelect.value || "system";
+    state.settings.imageService = els.imageServiceSelect.value || "pollinations";
+    state.settings.imageModel = els.imageModelInput.value.trim() || "bytedance-seed/seedream-4.5";
+    state.settings.videoModel = els.videoModelInput.value.trim() || "google/veo-3.1";
+    state.settings.openrouterKey = els.openrouterKeyInput.value.trim();
     saveSettings();
     applyLanguage();
     renderHeader();
@@ -2046,6 +2807,13 @@ button { cursor: pointer; }
     }
   });
 
+  els.attachBtn.addEventListener("click", () => els.fileInput.click());
+  els.fileInput.addEventListener("change", () => {
+    const picked = Array.from(els.fileInput.files || []);
+    els.fileInput.value = "";
+    addMediaFiles(picked);
+  });
+
   els.newChatBtn.addEventListener("click", startNewChat);
   els.menuBtn.addEventListener("click", openSidebar);
   els.scrim.addEventListener("click", closeSidebar);
@@ -2057,7 +2825,7 @@ button { cursor: pointer; }
 
   els.saveSettingsBtn.addEventListener("click", applySettings);
   els.clearSettingsBtn.addEventListener("click", () => {
-    state.settings = { baseUrl: "", model: "", apiKey: "", systemPrompt: "", language: state.settings.language || "system" };
+    state.settings = { baseUrl: "", model: "", apiKey: "", systemPrompt: "", language: state.settings.language || "system", imageService: "pollinations", imageModel: "bytedance-seed/seedream-4.5", videoModel: "google/veo-3.1", openrouterKey: "" };
     saveSettings();
     fillSettingsForm();
     renderHeader();
