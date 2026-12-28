@@ -502,8 +502,10 @@ video.gen-media { width: 100%; max-height: 420px; background: #000; }
 .runner-actions { display: flex; gap: 6px; }
 .runner-btn { min-width: 36px; height: 36px; padding: 0 11px; border-radius: 10px; border: 1px solid var(--border-strong); background: rgba(20, 28, 52, 0.8); color: #dfe6ff; font-size: 12.5px; }
 .runner-btn:disabled { opacity: 0.5; }
-.runner-note { padding: 7px 14px; font-size: 12px; color: #9fb0d8; border-bottom: 1px solid var(--border); overflow-wrap: anywhere; }
+.runner-note { padding: 7px 14px; font-size: 12px; line-height: 1.7; color: #9fb0d8; border-bottom: 1px solid var(--border); overflow-wrap: anywhere; white-space: pre-line; }
 .runner-note[hidden] { display: none; }
+.runner-note-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.runner-note-actions .runner-btn { height: 32px; font-size: 12px; }
 .runner-frame-wrap { flex: 1; min-height: 0; background: #fff; }
 .runner-frame { width: 100%; height: 100%; border: 0; display: block; background: #fff; }
 .runner-modal.js-only .runner-frame-wrap { display: none; }
@@ -881,6 +883,21 @@ video.gen-media { width: 100%; max-height: 420px; background: #000; }
       buildOk: "تست شد: بدون خطا ✓",
       buildErrors: "بعد از تست، {n} خطا باقی ماند",
       openPreview: "باز کردن",
+      runInTermux: "اجرا در ترموکس",
+      runnerTermux: "اجرای ترموکس",
+      termuxSent: "کد به ترموکس فرستاده شد…",
+      termuxNoBridge: "اجرای پایتون، شل و نود فقط در اپ اندروید و با ترموکس ممکن است.",
+      termuxNoInstall: "ترموکس نصب نیست. Termux را از GitHub نصب کن، بعد در ترموکس این دستورها را اجرا کن:\necho allow-external-apps=true >> ~/.termux/termux.properties && termux-reload-settings\npkg install python nodejs",
+      termuxExternalApps: "ترموکس اجازه اجرا از این اپ را نداد. در ترموکس این دستور را اجرا کن و بعد دوباره «اجرا» را بزن:\necho allow-external-apps=true >> ~/.termux/termux.properties && termux-reload-settings",
+      termuxNoPermission: "اجازه «اجرای دستور در ترموکس» داده نشد. در تنظیمات اپ، مجوزها را باز کن و آن را روشن کن.",
+      termuxHint: "اگر جوابی نیامد: در ترموکس allow-external-apps=true را فعال کن و مجوز اجرای دستور در ترموکس را به این اپ بده.",
+      termuxNeedsPkg: "برای این زبان اول در ترموکس نصب کن: {cmd}",
+      termuxExit: "پایان با کد {n}",
+      termuxStartFailed: "ترموکس دستور را شروع نکرد: {err}",
+      termuxInstallLink: "دریافت ترموکس",
+      openTermux: "باز کردن ترموکس",
+      openAppSettings: "تنظیمات اپ",
+      buildNoTest: "تست خودکار انجام نشد (ترموکس در دسترس نیست).",
       demoCodeIntro: "برای تبدیل تاریخ شمسی به میلادی می‌توانید از تابع زیر استفاده کنید:",
       demoCodeOutro: "این کد سال، ماه و روز شمسی را می‌گیرد و معادل میلادی را برمی‌گرداند.",
       demoError: "این خطا وقتی رخ می‌دهد که مقدار متغیر `undefined` باشد و کد بخواهد از آن متد `map` را صدا بزند.\n\n**راه‌حل‌ها:**\n- قبل از استفاده مقدار را بررسی کنید: `if (Array.isArray(list))`\n- از مقدار پیش‌فرض استفاده کنید: `(list || []).map(...)`\n- مطمئن شوید داده‌ای که از سرور می‌آید واقعاً آرایه است.",
@@ -1013,6 +1030,21 @@ video.gen-media { width: 100%; max-height: 420px; background: #000; }
       buildOk: "Tested: no errors ✓",
       buildErrors: "After testing, {n} errors remain",
       openPreview: "Open",
+      runInTermux: "Run in Termux",
+      runnerTermux: "Termux runner",
+      termuxSent: "Code sent to Termux…",
+      termuxNoBridge: "Python, shell and Node code runs only in the Android app with Termux.",
+      termuxNoInstall: "Termux is not installed. Install Termux from GitHub, then run these commands in Termux:\necho allow-external-apps=true >> ~/.termux/termux.properties && termux-reload-settings\npkg install python nodejs",
+      termuxExternalApps: "Termux did not allow this app to run commands. Run this command in Termux, then press Run again:\necho allow-external-apps=true >> ~/.termux/termux.properties && termux-reload-settings",
+      termuxNoPermission: "The \"Run commands in Termux\" permission was denied. Open app settings and turn it on.",
+      termuxHint: "If no answer comes: enable allow-external-apps=true in Termux and give this app the Termux run permission.",
+      termuxNeedsPkg: "Install this in Termux first: {cmd}",
+      termuxExit: "Finished with code {n}",
+      termuxStartFailed: "Termux did not start the command: {err}",
+      termuxInstallLink: "Get Termux",
+      openTermux: "Open Termux",
+      openAppSettings: "App settings",
+      buildNoTest: "Automatic test skipped (Termux is not available).",
       demoCodeIntro: "To convert a Jalali date to Gregorian, use this function:",
       demoCodeOutro: "This function takes a Jalali year, month and day and returns the Gregorian date.",
       demoError: "This error happens when a variable is `undefined` and the code tries to call `.map` on it.\n\n**Fixes:**\n- Check the value first: `if (Array.isArray(list))`\n- Use a default value: `(list || []).map(...)`\n- Make sure the data from the server is really an array.",
@@ -1145,6 +1177,21 @@ video.gen-media { width: 100%; max-height: 420px; background: #000; }
       buildOk: "تم الاختبار: بدون أخطاء ✓",
       buildErrors: "بعد الاختبار، بقي {n} أخطاء",
       openPreview: "فتح",
+      runInTermux: "تشغيل في Termux",
+      runnerTermux: "تشغيل Termux",
+      termuxSent: "أُرسل الكود إلى Termux…",
+      termuxNoBridge: "تشغيل كود Python وshell وNode ممكن فقط في تطبيق أندرويد مع Termux.",
+      termuxNoInstall: "Termux غير مثبت. ثبّت Termux من GitHub ثم نفّذ هذه الأوامر في Termux:\necho allow-external-apps=true >> ~/.termux/termux.properties && termux-reload-settings\npkg install python nodejs",
+      termuxExternalApps: "لم يسمح Termux لهذا التطبيق بتشغيل الأوامر. نفّذ هذا الأمر في Termux ثم اضغط تشغيل مرة أخرى:\necho allow-external-apps=true >> ~/.termux/termux.properties && termux-reload-settings",
+      termuxNoPermission: "تم رفض إذن «تشغيل الأوامر في Termux». افتح إعدادات التطبيق وفعّله.",
+      termuxHint: "إذا لم يأتِ رد: فعّل allow-external-apps=true في Termux وامنح هذا التطبيق إذن التشغيل في Termux.",
+      termuxNeedsPkg: "ثبّت هذا أولاً في Termux: {cmd}",
+      termuxExit: "انتهى بالرمز {n}",
+      termuxStartFailed: "لم يبدأ Termux الأمر: {err}",
+      termuxInstallLink: "احصل على Termux",
+      openTermux: "فتح Termux",
+      openAppSettings: "إعدادات التطبيق",
+      buildNoTest: "لم يتم الاختبار التلقائي (Termux غير متاح).",
       demoCodeIntro: "لتحويل التاريخ الهجري الشمسي إلى الميلادي استخدم الدالة التالية:",
       demoCodeOutro: "تأخذ هذه الدالة السنة والشهر واليوم الهجري الشمسي وتعيد التاريخ الميلادي.",
       demoError: "يحدث هذا الخطأ عندما تكون قيمة المتغير `undefined` ويحاول الكود استدعاء `.map` منها.\n\n**الحلول:**\n- تحقق من القيمة قبل الاستخدام: `if (Array.isArray(list))`\n- استخدم قيمة افتراضية: `(list || []).map(...)`\n- تأكد أن البيانات القادمة من الخادم مصفوفة فعلاً.",
@@ -1277,6 +1324,21 @@ video.gen-media { width: 100%; max-height: 420px; background: #000; }
       buildOk: "Testé : aucune erreur ✓",
       buildErrors: "Après le test, {n} erreurs restent",
       openPreview: "Ouvrir",
+      runInTermux: "Exécuter dans Termux",
+      runnerTermux: "Exécution Termux",
+      termuxSent: "Code envoyé à Termux…",
+      termuxNoBridge: "Python, shell et Node s'exécutent seulement dans l'app Android avec Termux.",
+      termuxNoInstall: "Termux n'est pas installé. Installe Termux depuis GitHub, puis exécute ces commandes dans Termux :\necho allow-external-apps=true >> ~/.termux/termux.properties && termux-reload-settings\npkg install python nodejs",
+      termuxExternalApps: "Termux n'a pas autorisé cette app à exécuter des commandes. Exécute cette commande dans Termux, puis appuie de nouveau sur Exécuter :\necho allow-external-apps=true >> ~/.termux/termux.properties && termux-reload-settings",
+      termuxNoPermission: "L'autorisation « Exécuter des commandes dans Termux » a été refusée. Ouvre les paramètres de l'app et active-la.",
+      termuxHint: "Si aucune réponse n'arrive : active allow-external-apps=true dans Termux et donne à cette app l'autorisation d'exécution Termux.",
+      termuxNeedsPkg: "Installe d'abord ceci dans Termux : {cmd}",
+      termuxExit: "Terminé avec le code {n}",
+      termuxStartFailed: "Termux n'a pas lancé la commande : {err}",
+      termuxInstallLink: "Obtenir Termux",
+      openTermux: "Ouvrir Termux",
+      openAppSettings: "Paramètres de l'app",
+      buildNoTest: "Test automatique ignoré (Termux indisponible).",
       demoCodeIntro: "Pour convertir une date jalali en date grégorienne, utilisez cette fonction :",
       demoCodeOutro: "Cette fonction prend l'année, le mois et le jour jalali et renvoie la date grégorienne.",
       demoError: "Cette erreur arrive quand une variable vaut `undefined` et que le code appelle `.map` dessus.\n\n**Solutions :**\n- Vérifiez la valeur avant : `if (Array.isArray(list))`\n- Utilisez une valeur par défaut : `(list || []).map(...)`\n- Vérifiez que les données du serveur sont bien un tableau.",
@@ -1409,6 +1471,21 @@ video.gen-media { width: 100%; max-height: 420px; background: #000; }
       buildOk: "Getestet: keine Fehler ✓",
       buildErrors: "Nach dem Test bleiben {n} Fehler",
       openPreview: "Öffnen",
+      runInTermux: "In Termux ausführen",
+      runnerTermux: "Termux-Ausführung",
+      termuxSent: "Code an Termux gesendet…",
+      termuxNoBridge: "Python-, Shell- und Node-Code läuft nur in der Android-App mit Termux.",
+      termuxNoInstall: "Termux ist nicht installiert. Installiere Termux von GitHub und führe dann diese Befehle in Termux aus:\necho allow-external-apps=true >> ~/.termux/termux.properties && termux-reload-settings\npkg install python nodejs",
+      termuxExternalApps: "Termux hat dieser App das Ausführen von Befehlen nicht erlaubt. Führe diesen Befehl in Termux aus und drücke dann wieder Ausführen:\necho allow-external-apps=true >> ~/.termux/termux.properties && termux-reload-settings",
+      termuxNoPermission: "Die Berechtigung „Befehle in Termux ausführen“ wurde abgelehnt. Öffne die App-Einstellungen und aktiviere sie.",
+      termuxHint: "Wenn keine Antwort kommt: Aktiviere allow-external-apps=true in Termux und gib dieser App die Termux-Ausführungsberechtigung.",
+      termuxNeedsPkg: "Installiere zuerst dies in Termux: {cmd}",
+      termuxExit: "Beendet mit Code {n}",
+      termuxStartFailed: "Termux hat den Befehl nicht gestartet: {err}",
+      termuxInstallLink: "Termux holen",
+      openTermux: "Termux öffnen",
+      openAppSettings: "App-Einstellungen",
+      buildNoTest: "Automatischer Test übersprungen (Termux nicht verfügbar).",
       demoCodeIntro: "Um ein Jalali-Datum in ein gregorianisches Datum umzuwandeln, nutze diese Funktion:",
       demoCodeOutro: "Die Funktion nimmt Jahr, Monat und Tag nach Jalali und gibt das gregorianische Datum zurück.",
       demoError: "Dieser Fehler entsteht, wenn eine Variable `undefined` ist und der Code `.map` darauf aufruft.\n\n**Lösungen:**\n- Prüfe den Wert vorher: `if (Array.isArray(list))`\n- Nutze einen Standardwert: `(list || []).map(...)`\n- Stelle sicher, dass die Daten vom Server wirklich ein Array sind.",
@@ -1541,6 +1618,21 @@ video.gen-media { width: 100%; max-height: 420px; background: #000; }
       buildOk: "Проверено: без ошибок ✓",
       buildErrors: "После теста осталось ошибок: {n}",
       openPreview: "Открыть",
+      runInTermux: "Запустить в Termux",
+      runnerTermux: "Запуск Termux",
+      termuxSent: "Код отправлен в Termux…",
+      termuxNoBridge: "Код Python, shell и Node выполняется только в приложении Android с Termux.",
+      termuxNoInstall: "Termux не установлен. Установи Termux с GitHub, затем выполни эти команды в Termux:\necho allow-external-apps=true >> ~/.termux/termux.properties && termux-reload-settings\npkg install python nodejs",
+      termuxExternalApps: "Termux не разрешил этому приложению выполнять команды. Выполни эту команду в Termux и снова нажми «Запустить»:\necho allow-external-apps=true >> ~/.termux/termux.properties && termux-reload-settings",
+      termuxNoPermission: "В разрешении «Запуск команд в Termux» отказано. Открой настройки приложения и включи его.",
+      termuxHint: "Если ответа нет: включи allow-external-apps=true в Termux и дай этому приложению разрешение на запуск команд в Termux.",
+      termuxNeedsPkg: "Сначала установи в Termux: {cmd}",
+      termuxExit: "Завершено с кодом {n}",
+      termuxStartFailed: "Termux не запустил команду: {err}",
+      termuxInstallLink: "Скачать Termux",
+      openTermux: "Открыть Termux",
+      openAppSettings: "Настройки приложения",
+      buildNoTest: "Автотест пропущен (Termux недоступен).",
       demoCodeIntro: "Чтобы перевести дату по солнечной хиджре в григорианскую, используйте эту функцию:",
       demoCodeOutro: "Функция берёт год, месяц и день по солнечной хиджре и возвращает григорианскую дату.",
       demoError: "Эта ошибка возникает, когда значение переменной равно `undefined`, а код вызывает у неё `.map`.\n\n**Решения:**\n- Проверьте значение заранее: `if (Array.isArray(list))`\n- Используйте значение по умолчанию: `(list || []).map(...)`\n- Убедитесь, что данные с сервера — действительно массив.",
@@ -1673,6 +1765,21 @@ video.gen-media { width: 100%; max-height: 420px; background: #000; }
       buildOk: "נבדק: ללא שגיאות ✓",
       buildErrors: "אחרי הבדיקה נותרו {n} שגיאות",
       openPreview: "פתח",
+      runInTermux: "הפעלה ב-Termux",
+      runnerTermux: "הרצת Termux",
+      termuxSent: "הקוד נשלח ל-Termux…",
+      termuxNoBridge: "קוד Python, shell ו-Node רץ רק באפליקציית האנדרואיד עם Termux.",
+      termuxNoInstall: "Termux אינו מותקן. התקן את Termux מ-GitHub, ואז הרץ ב-Termux את הפקודות האלה:\necho allow-external-apps=true >> ~/.termux/termux.properties && termux-reload-settings\npkg install python nodejs",
+      termuxExternalApps: "Termux לא אישר לאפליקציה הזאת להריץ פקודות. הרץ ב-Termux את הפקודה הזאת ואז לחץ שוב על הפעלה:\necho allow-external-apps=true >> ~/.termux/termux.properties && termux-reload-settings",
+      termuxNoPermission: "ההרשאה «הרצת פקודות ב-Termux» נדחתה. פתח את הגדרות האפליקציה והפעל אותה.",
+      termuxHint: "אם לא מגיעה תשובה: הפעל allow-external-apps=true ב-Termux ותן לאפליקציה הזאת הרשאת הרצה ב-Termux.",
+      termuxNeedsPkg: "קודם התקן ב-Termux: {cmd}",
+      termuxExit: "הסתיים עם קוד {n}",
+      termuxStartFailed: "Termux לא הפעיל את הפקודה: {err}",
+      termuxInstallLink: "הורדת Termux",
+      openTermux: "פתיחת Termux",
+      openAppSettings: "הגדרות האפליקציה",
+      buildNoTest: "הבדיקה האוטומטית דולגה (Termux לא זמין).",
       demoCodeIntro: "כדי להמיר תאריך ג'לאלי לתאריך גרגוריאני, השתמש בפונקציה הזאת:",
       demoCodeOutro: "הפונקציה מקבלת שנה, חודש ויום ג'לאליים ומחזירה את התאריך הגרגוריאני.",
       demoError: "השגיאה הזאת קורית כשמשתנה הוא `undefined` והקוד מנסה לקרוא עליו `.map`.\n\n**פתרונות:**\n- בדוק את הערך לפני השימוש: `if (Array.isArray(list))`\n- השתמש בערך ברירת מחדל: `(list || []).map(...)`\n- ודא שהנתונים שמגיעים מהשרת הם באמת מערך.",
@@ -2204,9 +2311,11 @@ video.gen-media { width: 100%; max-height: 420px; background: #000; }
       if (part.type === "code") {
         const lang = escapeHtml(part.lang || "code");
         const runKind = runKindFor(part.lang);
+        const termuxKind = runKind ? null : termuxKindFor(part.lang);
         html +=
           '<div class="code-block"><div class="code-head"><span>' + lang + '</span><div class="code-actions">' +
           (runKind ? '<button type="button" class="run-btn">▶ ' + escapeHtml(t("runCode")) + "</button>" : "") +
+          (termuxKind ? '<button type="button" class="run-btn termux-btn" data-termux="' + termuxKind + '">▶ ' + escapeHtml(t("runInTermux")) + "</button>" : "") +
           '<button type="button" class="copy-btn">' + escapeHtml(t("copy")) + "</button></div></div>" +
           "<pre><code>" + escapeHtml(part.value) + "</code></pre></div>";
         continue;
@@ -2458,7 +2567,7 @@ video.gen-media { width: 100%; max-height: 420px; background: #000; }
           node.bubble.innerHTML = renderMarkdown(partial);
           scrollToBottom();
         });
-        if (state.buildMode) {
+        if (state.settings.buildMode) {
           built = await autoBuildFix(chat, answer, node);
           if (built) answer = built.answer;
         }
@@ -2523,7 +2632,7 @@ video.gen-media { width: 100%; max-height: 420px; background: #000; }
       model: state.settings.model,
       stream: true,
       messages: [
-        { role: "system", content: sysBase + (state.buildMode ? "\n\n" + BUILD_PROMPT : "") },
+        { role: "system", content: sysBase + (state.settings.buildMode ? "\n\n" + BUILD_PROMPT : "") },
         ...messages.map((m) => ({ role: m.role, content: buildMessageContent(m) })),
       ],
     };
@@ -2944,7 +3053,7 @@ video.gen-media { width: 100%; max-height: 420px; background: #000; }
   }
 
   /* ---------- Code runner: run HTML/JS in-app and capture console ---------- */
-  const BUILD_PROMPT = "BUILD MODE IS ON. When the user asks for a website, web app, game, tool or UI, build it completely instead of only explaining. Reply with ONE self-contained HTML document in a single ```html code block (all CSS and JS inline, no external files or libraries, no placeholders, no TODOs, it must work at once). Keep text outside the code block to one short sentence. The app runs your page in a sandbox and sends you console errors. When you get an AUTOMATED TEST RESULT message, fix every error and return the complete corrected HTML document again in one ```html code block.";
+  const BUILD_PROMPT = "BUILD MODE IS ON. When the user asks for a website, web app, game, tool or UI, build it completely instead of only explaining. Reply with ONE self-contained code block in the right language: ```html for websites, apps, games, tools and UIs (all CSS and JS inline, no external files or libraries, no placeholders, no TODOs, it must work at once); ```python for Python; ```bash for shell scripts. Keep text outside the code block to one short sentence. The app runs your code and sends you console errors or program output. When you get an AUTOMATED TEST RESULT message, fix every error and return the complete corrected code again in one code block of the same language.";
   const HTML_FENCE_RE = /```(?:html|htm)\s*\n([\s\S]*?)```/i;
   const MAX_BUILD_ROUNDS = 2;
   const runSessions = new Map();
@@ -2956,6 +3065,159 @@ video.gen-media { width: 100%; max-height: 420px; background: #000; }
     if (l === "svg") return "svg";
     if (l === "js" || l === "javascript" || l === "mjs" || l === "cjs") return "js";
     return null;
+  }
+
+  /* ---------- Termux runner: run Python, Node and shell code on the phone ---------- */
+  const TERMUX_INSTALL_URL = "https://github.com/termux/termux-app/releases";
+  const TERMUX_LANGS = { python: "python", py: "python", python3: "python", node: "node", nodejs: "node", bash: "bash", sh: "bash", shell: "bash", zsh: "bash" };
+  function termuxKindFor(lang) {
+    return TERMUX_LANGS[String(lang || "").trim().toLowerCase()] || null;
+  }
+
+  const termuxPending = new Map();
+  window.__buffyTermuxDone = function (id, ok, stdout, stderr, exitCode, errmsg) {
+    const cb = termuxPending.get(id);
+    if (!cb) return;
+    termuxPending.delete(id);
+    cb({
+      ok: !!ok,
+      stdout: stdout || "",
+      stderr: stderr || "",
+      exitCode: typeof exitCode === "number" ? exitCode : -1,
+      errmsg: errmsg || "",
+    });
+  };
+
+  function termuxExecute(code, lang, id) {
+    if (!nativeBridge || typeof nativeBridge.runTermux !== "function") {
+      return Promise.resolve({ ok: false, stdout: "", stderr: "", exitCode: -1, errmsg: "NO_BRIDGE" });
+    }
+    const runId = id || uid();
+    const kind = termuxKindFor(lang) || "bash";
+    return new Promise((resolve) => {
+      termuxPending.set(runId, resolve);
+      try {
+        nativeBridge.runTermux(runId, kind, code);
+      } catch (err) {
+        termuxPending.delete(runId);
+        resolve({ ok: false, stdout: "", stderr: "", exitCode: -1, errmsg: "START_FAILED: " + String((err && err.message) || err) });
+      }
+    });
+  }
+
+  function runnerShowNote(text, actions) {
+    els.runnerNote.hidden = false;
+    els.runnerNote.textContent = "";
+    if (text) {
+      const p = document.createElement("div");
+      p.textContent = text;
+      els.runnerNote.appendChild(p);
+    }
+    if (actions && actions.length) {
+      const row = document.createElement("div");
+      row.className = "runner-note-actions";
+      actions.forEach((a) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "runner-btn";
+        b.textContent = a.label;
+        b.addEventListener("click", a.run);
+        row.appendChild(b);
+      });
+      els.runnerNote.appendChild(row);
+    }
+  }
+
+  function termuxSetupNote(result) {
+    const m = String(result.errmsg || "");
+    const low = m.toLowerCase();
+    if (m === "NO_BRIDGE") {
+      runnerShowNote(t("termuxNoBridge"), []);
+      return true;
+    }
+    if (m === "NO_TERMUX") {
+      runnerShowNote(t("termuxNoInstall"), [
+        { label: t("termuxInstallLink"), run: () => window.open(TERMUX_INSTALL_URL, "_blank") },
+      ]);
+      return true;
+    }
+    if (m === "NO_PERMISSION") {
+      runnerShowNote(t("termuxNoPermission"), [
+        { label: t("openAppSettings"), run: () => { if (nativeBridge && nativeBridge.openAppSettings) nativeBridge.openAppSettings(); } },
+      ]);
+      return true;
+    }
+    if (low.includes("allow-external-apps") || low.includes("allow_external_apps")) {
+      runnerShowNote(t("termuxExternalApps"), [
+        { label: t("openTermux"), run: () => { if (nativeBridge && nativeBridge.openTermux) nativeBridge.openTermux(); } },
+      ]);
+      return true;
+    }
+    if (m === "EMPTY_CODE" || m === "CODE_TOO_LARGE" || m === "NO_RESULT") {
+      runnerShowNote(m, []);
+      return true;
+    }
+    return false;
+  }
+
+  function termuxPkgFor(kind) {
+    if (kind === "python") return "python";
+    if (kind === "node") return "nodejs";
+    return "";
+  }
+
+  function runTermuxCode(code, lang) {
+    const kind = termuxKindFor(lang) || "bash";
+    if (runnerCurrent) runSessions.delete(runnerCurrent.id);
+    const id = uid();
+    const name = kind === "python" ? "buffy-script.py" : kind === "node" ? "buffy-script.js" : "buffy-script.sh";
+    runnerCurrent = { id: id, kind: "termux", lang: lang, scriptKind: kind, code: code, name: name };
+
+    els.runnerModal.hidden = false;
+    els.runnerModal.classList.add("js-only");
+    els.runnerTitle.textContent = t("runnerTermux") + " · " + kind;
+    els.runnerSaveBtn.hidden = true;
+    els.runnerConsole.hidden = false;
+    els.runnerFrameWrap.innerHTML = "";
+    els.runnerLog.innerHTML = "";
+    els.runnerNote.hidden = true;
+    els.runnerNote.textContent = "";
+    els.runnerStatus.textContent = t("running");
+    runnerLogLine("log", t("termuxSent"));
+
+    const hintTimer = setTimeout(() => {
+      if (runnerCurrent && runnerCurrent.id === id) runnerShowNote(t("termuxHint"), []);
+    }, 15000);
+
+    termuxExecute(code, kind, id).then((res) => {
+      clearTimeout(hintTimer);
+      if (!runnerCurrent || runnerCurrent.id !== id) return;
+      if (!res.ok) {
+        if (termuxSetupNote(res)) {
+          els.runnerStatus.textContent = "";
+          return;
+        }
+        const m = String(res.errmsg || "error").replace(/^START_FAILED:\s*/, "");
+        runnerLogLine("error", m);
+        els.runnerStatus.textContent = t("runnerErrors", { n: 1 });
+        return;
+      }
+      const out = String(res.stdout || "").replace(/\r/g, "").replace(/\n+$/, "");
+      const err = String(res.stderr || "").replace(/\r/g, "").replace(/\n+$/, "");
+      if (out) out.split("\n").forEach((line) => runnerLogLine("log", line));
+      if (err) err.split("\n").forEach((line) => runnerLogLine("error", line));
+      let failed = false;
+      if (res.exitCode !== 0) {
+        failed = true;
+        runnerLogLine("error", t("termuxExit", { n: res.exitCode }));
+        const low = (err + "\n" + out).toLowerCase();
+        const pkg = termuxPkgFor(kind);
+        if (pkg && (res.exitCode === 127 || low.includes("command not found") || low.includes("no such file or directory"))) {
+          runnerShowNote(t("termuxNeedsPkg", { cmd: "pkg install " + pkg }), []);
+        }
+      }
+      els.runnerStatus.textContent = failed ? t("termuxExit", { n: res.exitCode }) : t("runnerOk");
+    });
   }
 
   function runnerShim(id) {
@@ -3105,9 +3367,39 @@ video.gen-media { width: 100%; max-height: 420px; background: #000; }
   }
 
   /* ---------- Build mode: run the page, detect errors, ask the model to fix ---------- */
-  function extractHtmlBlock(answer) {
-    const m = String(answer || "").match(HTML_FENCE_RE);
-    return m ? m[1].replace(/\s+$/, "") : null;
+  function extractBuildBlock(answer) {
+    const re = /```([^\n`]*)\n([\s\S]*?)```/g;
+    let m;
+    let fallback = null;
+    while ((m = re.exec(String(answer || ""))) !== null) {
+      const lang = (m[1] || "").trim();
+      const code = m[2].replace(/\s+$/, "");
+      if (!code.trim()) continue;
+      if (runKindFor(lang) === "html") return { code: code, kind: "html" };
+      const tk = termuxKindFor(lang);
+      if (tk && !fallback) fallback = { code: code, kind: tk };
+    }
+    return fallback;
+  }
+
+  async function testTermuxCode(code, kind) {
+    const res = await termuxExecute(code, kind);
+    const m = String(res.errmsg || "");
+    const low = m.toLowerCase();
+    if (!res.ok) {
+      if (m === "NO_BRIDGE" || m === "NO_TERMUX" || m === "NO_PERMISSION" || m.startsWith("START_FAILED")
+          || low.includes("allow-external-apps") || low.includes("allow_external_apps")) {
+        return { ran: false, errors: [] };
+      }
+      return { ran: true, errors: ["Termux error: " + m.slice(0, 300)] };
+    }
+    const errors = [];
+    if (res.exitCode !== 0) errors.push("exit code " + res.exitCode);
+    const errLines = String(res.stderr || "").split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+    const outLines = String(res.stdout || "").split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+    const pick = (errLines.length ? errLines : res.exitCode !== 0 ? outLines : []).slice(0, 12);
+    pick.forEach((l) => errors.push(l.slice(0, 300)));
+    return { ran: true, errors: errors };
   }
 
   function testHtmlHeadless(code) {
@@ -3147,27 +3439,41 @@ video.gen-media { width: 100%; max-height: 420px; background: #000; }
   }
 
   async function autoBuildFix(chat, firstAnswer, node) {
-    const firstCode = extractHtmlBlock(firstAnswer);
-    if (!firstCode) return null;
+    const first = extractBuildBlock(firstAnswer);
+    if (!first) return null;
     let answer = firstAnswer;
-    let code = firstCode;
+    let code = first.code;
+    let kind = first.kind;
     let errors = [];
+    let ran = false;
     let rounds = 0;
-    // Keep the first answer in history so the model sees its own page in fix requests.
+    // Keep the first answer in history so the model sees its own code in fix requests.
     chat.messages.push({ role: "assistant", content: answer, ts: Date.now() });
     for (;;) {
       node.bubble.innerHTML = renderMarkdown(answer);
       showBuildStatus(node.bubble, t("buildTesting"));
       scrollToBottom();
-      errors = await testHtmlHeadless(code);
-      if (!errors.length || rounds >= MAX_BUILD_ROUNDS) break;
+      let test;
+      if (kind === "html") {
+        errors = await testHtmlHeadless(code);
+        test = { ran: true, errors: errors };
+      } else {
+        test = await testTermuxCode(code, kind);
+        errors = test.errors;
+      }
+      ran = ran || test.ran;
+      if (!test.ran || !errors.length || rounds >= MAX_BUILD_ROUNDS) break;
       node.bubble.innerHTML = renderMarkdown(answer);
       showBuildStatus(node.bubble, t("buildFixing", { n: errors.length }), true);
       scrollToBottom();
+      const where = kind === "html"
+        ? "The HTML page was executed in a browser. Console errors:"
+        : "The " + kind + " code was executed in Termux on the phone. Output and errors:";
+      const fence = kind === "html" ? "html" : kind === "python" ? "python" : kind === "node" ? "js" : "bash";
       const fixMsg = "AUTOMATED TEST RESULT (from the app's built-in runner):\n" +
-        "The HTML page was executed in a browser. Console errors:\n" +
+        where + "\n" +
         errors.map((e) => "- " + e).join("\n") +
-        "\n\nFix every error. Return the COMPLETE corrected, self-contained HTML document again in one ```html code block.";
+        "\n\nFix every error. Return the COMPLETE corrected, self-contained code again in one ```" + fence + " code block.";
       chat.messages.push({ role: "user", content: fixMsg, ts: Date.now(), auto: true });
       saveChats();
       let next = "";
@@ -3180,36 +3486,46 @@ video.gen-media { width: 100%; max-height: 420px; background: #000; }
         chat.messages.pop();
         throw err;
       }
-      const nextCode = extractHtmlBlock(next);
-      if (!nextCode) {
+      const nextBlock = extractBuildBlock(next);
+      if (!nextBlock) {
         chat.messages.pop();
         break;
       }
       answer = next;
-      code = nextCode;
+      code = nextBlock.code;
+      kind = nextBlock.kind;
       rounds++;
       chat.messages.push({ role: "assistant", content: answer, ts: Date.now() });
       saveChats();
     }
-    return { answer: answer, code: code, errors: errors };
+    return { answer: answer, code: code, kind: kind, errors: errors, ran: ran };
   }
 
   function appendBuildResult(bubble, built) {
-    const failed = built.errors.length > 0;
-    showBuildStatus(bubble, failed ? t("buildErrors", { n: built.errors.length }) : t("buildOk"), failed);
+    if (!built.ran) {
+      showBuildStatus(bubble, t("buildNoTest"));
+    } else {
+      const failed = built.errors.length > 0;
+      showBuildStatus(bubble, failed ? t("buildErrors", { n: built.errors.length }) : t("buildOk"), failed);
+    }
     const actions = document.createElement("div");
     actions.className = "build-actions";
     const open = document.createElement("button");
     open.type = "button";
     open.className = "ghost-btn build-open-btn";
-    open.textContent = "▶ " + t("openPreview");
-    open.addEventListener("click", () => runCode(built.code, "html"));
+    if (built.kind === "html") {
+      open.textContent = "▶ " + t("openPreview");
+      open.addEventListener("click", () => runCode(built.code, "html"));
+    } else {
+      open.textContent = "▶ " + t("runInTermux");
+      open.addEventListener("click", () => runTermuxCode(built.code, built.kind));
+    }
     actions.appendChild(open);
     bubble.appendChild(actions);
   }
 
   function renderBuildBtn() {
-    const on = !!state.buildMode;
+    const on = !!state.settings.buildMode;
     els.buildBtn.classList.toggle("active", on);
     els.buildBtn.setAttribute("aria-pressed", on ? "true" : "false");
   }
@@ -3322,6 +3638,13 @@ video.gen-media { width: 100%; max-height: 420px; background: #000; }
 
   // Run / copy buttons in code blocks (delegation)
   els.messages.addEventListener("click", async (e) => {
+    const termuxBtn = e.target.closest(".termux-btn");
+    if (termuxBtn) {
+      const block = termuxBtn.closest(".code-block");
+      const pre = block && block.querySelector("pre code");
+      if (pre) runTermuxCode(pre.textContent || "", termuxBtn.dataset.termux || "bash");
+      return;
+    }
     const runBtn = e.target.closest(".run-btn");
     if (runBtn) {
       const block = runBtn.closest(".code-block");
@@ -3343,14 +3666,16 @@ video.gen-media { width: 100%; max-height: 420px; background: #000; }
   });
 
   els.buildBtn.addEventListener("click", () => {
-    state.buildMode = !state.buildMode;
+    state.settings.buildMode = !state.settings.buildMode;
     saveSettings();
     renderBuildBtn();
-    setComposerNote(t(state.buildMode ? "buildOn" : "buildOff"));
+    setComposerNote(t(state.settings.buildMode ? "buildOn" : "buildOff"));
   });
   els.runnerCloseBtn.addEventListener("click", closeRunner);
   els.runnerReloadBtn.addEventListener("click", () => {
-    if (runnerCurrent) runCode(runnerCurrent.code, runnerCurrent.kind);
+    if (!runnerCurrent) return;
+    if (runnerCurrent.kind === "termux") runTermuxCode(runnerCurrent.code, runnerCurrent.lang);
+    else runCode(runnerCurrent.code, runnerCurrent.kind);
   });
   els.runnerSaveBtn.addEventListener("click", () => { saveRunnerCode(); });
 

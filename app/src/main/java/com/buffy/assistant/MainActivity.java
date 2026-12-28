@@ -2,9 +2,14 @@ package com.buffy.assistant;
 
 import android.annotation.SuppressLint;
 import android.app.Activity;
+import android.app.PendingIntent;
+import android.content.BroadcastReceiver;
 import android.content.ContentResolver;
 import android.content.ContentValues;
+import android.content.Context;
 import android.content.Intent;
+import android.content.IntentFilter;
+import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
@@ -12,6 +17,7 @@ import android.os.Bundle;
 import android.os.Environment;
 import android.provider.MediaStore;
 import android.provider.Settings;
+import android.util.Base64;
 import android.window.OnBackInvokedCallback;
 import android.window.OnBackInvokedDispatcher;
 import android.view.WindowInsets;
@@ -52,12 +58,28 @@ public class MainActivity extends Activity {
     private static final int MAX_RESPONSE_BYTES = 12 * 1024 * 1024;
     private static final int MAX_REQUEST_BYTES = 24 * 1024 * 1024;
     private static final int FILE_CHOOSER_REQUEST = 1001;
+    private static final int TERMUX_PERMISSION_REQUEST = 1002;
     private static final long MAX_UPDATE_BYTES = 200L * 1024 * 1024;
+
+    /* Termux RUN_COMMAND API (https://github.com/termux/termux-app/wiki/RUN_COMMAND-Intent) */
+    private static final String TERMUX_PKG = "com.termux";
+    private static final String TERMUX_RUN_SERVICE = "com.termux.app.RunCommandService";
+    private static final String TERMUX_RUN_ACTION = "com.termux.RUN_COMMAND";
+    private static final String TERMUX_RUN_PERMISSION = "com.termux.permission.RUN_COMMAND";
+    private static final String TERMUX_RESULT_ACTION = "com.buffy.assistant.TERMUX_RESULT";
+    private static final String TERMUX_BASH = "/data/data/com.termux/files/usr/bin/bash";
+    private static final String TERMUX_HOME = "/data/data/com.termux/files/home";
+    private static final int MAX_TERMUX_CODE = 200000;
 
     private WebView webView;
     private final ExecutorService pool = Executors.newCachedThreadPool();
     private OnBackInvokedCallback backCallback;
     private ValueCallback<Uri[]> filePathCallback;
+    private BroadcastReceiver termuxReceiver;
+    private String pendingTermuxId;
+    private String pendingTermuxLang;
+    private String pendingTermuxCode;
+    private int termuxRequestCode = 5000;
 
     @SuppressLint("SetJavaScriptEnabled")
     @Override
@@ -94,6 +116,7 @@ public class MainActivity extends Activity {
         s.setUserAgentString(s.getUserAgentString() + " BuffyApp/" + appVersion());
 
         webView.addJavascriptInterface(new Bridge(), "AndroidBridge");
+        registerTermuxReceiver();
 
         // File chooser for attaching images and videos from the device.
         webView.setWebChromeClient(new WebChromeClient() {
@@ -249,7 +272,29 @@ public class MainActivity extends Activity {
     }
 
     @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode != TERMUX_PERMISSION_REQUEST) return;
+        String id = pendingTermuxId;
+        String lang = pendingTermuxLang;
+        String code = pendingTermuxCode;
+        pendingTermuxId = null;
+        pendingTermuxLang = null;
+        pendingTermuxCode = null;
+        if (id == null) return;
+        if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+            startTermuxRun(id, lang, code);
+        } else {
+            emitTermuxResult(id, false, "", "", -1, "NO_PERMISSION");
+        }
+    }
+
+    @Override
     protected void onDestroy() {
+        if (termuxReceiver != null) {
+            try { unregisterReceiver(termuxReceiver); } catch (Exception ignored) { }
+            termuxReceiver = null;
+        }
         if (filePathCallback != null) {
             filePathCallback.onReceiveValue(null);
             filePathCallback = null;
@@ -321,6 +366,178 @@ public class MainActivity extends Activity {
         public void saveFile(final String id, final String name, final String mime, final String content) {
             pool.execute(() -> handleSaveFile(id, name, mime, content));
         }
+
+        @JavascriptInterface
+        public void runTermux(final String id, final String lang, final String code) {
+            runOnUiThread(() -> handleTermuxRun(id, lang, code));
+        }
+
+        @JavascriptInterface
+        public void openTermux() {
+            runOnUiThread(() -> {
+                try {
+                    Intent i = getPackageManager().getLaunchIntentForPackage(TERMUX_PKG);
+                    if (i != null) startActivity(i);
+                } catch (Exception ignored) { }
+            });
+        }
+
+        @JavascriptInterface
+        public void openAppSettings() {
+            runOnUiThread(() -> {
+                try {
+                    startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                            Uri.parse("package:" + getPackageName())));
+                } catch (Exception ignored) { }
+            });
+        }
+    }
+
+    /* ---------- Run Python/Node/shell code through Termux ---------- */
+
+    @SuppressLint("UnspecifiedRegisterReceiverFlag")
+    private void registerTermuxReceiver() {
+        termuxReceiver = new BroadcastReceiver() {
+            @Override
+            public void onReceive(Context context, Intent intent) {
+                handleTermuxResult(intent);
+            }
+        };
+        IntentFilter filter = new IntentFilter(TERMUX_RESULT_ACTION);
+        if (Build.VERSION.SDK_INT >= 33) {
+            registerReceiver(termuxReceiver, filter, Context.RECEIVER_EXPORTED);
+        } else {
+            registerReceiver(termuxReceiver, filter);
+        }
+    }
+
+    private boolean isTermuxInstalled() {
+        try {
+            getPackageManager().getPackageInfo(TERMUX_PKG, 0);
+            return true;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    private void handleTermuxRun(String id, String lang, String code) {
+        if (id == null) return;
+        if (code == null || code.trim().isEmpty()) {
+            emitTermuxResult(id, false, "", "", -1, "EMPTY_CODE");
+            return;
+        }
+        if (code.length() > MAX_TERMUX_CODE) {
+            emitTermuxResult(id, false, "", "", -1, "CODE_TOO_LARGE");
+            return;
+        }
+        if (!isTermuxInstalled()) {
+            emitTermuxResult(id, false, "", "", -1, "NO_TERMUX");
+            return;
+        }
+        if (checkSelfPermission(TERMUX_RUN_PERMISSION) != PackageManager.PERMISSION_GRANTED) {
+            pendingTermuxId = id;
+            pendingTermuxLang = lang;
+            pendingTermuxCode = code;
+            try {
+                requestPermissions(new String[]{TERMUX_RUN_PERMISSION}, TERMUX_PERMISSION_REQUEST);
+            } catch (Exception e) {
+                pendingTermuxId = null;
+                pendingTermuxLang = null;
+                pendingTermuxCode = null;
+                emitTermuxResult(id, false, "", "", -1, "NO_PERMISSION");
+            }
+            return;
+        }
+        startTermuxRun(id, lang, code);
+    }
+
+    private void startTermuxRun(String id, String lang, String code) {
+        String l = lang == null ? "" : lang.trim().toLowerCase(Locale.ROOT);
+        String ext;
+        String runCmd;
+        if (l.equals("python") || l.equals("py") || l.equals("python3")) {
+            ext = "py";
+            runCmd = "python main.py";
+        } else if (l.equals("node") || l.equals("nodejs") || l.equals("mjs")) {
+            ext = "js";
+            runCmd = "node main.js";
+        } else {
+            ext = "sh";
+            runCmd = "bash main.sh";
+        }
+        String b64;
+        try {
+            b64 = Base64.encodeToString(code.getBytes(StandardCharsets.UTF_8), Base64.NO_WRAP);
+        } catch (Exception e) {
+            emitTermuxResult(id, false, "", "", -1, "START_FAILED: " + e.getMessage());
+            return;
+        }
+        // The code goes through base64 so quotes, newlines and Unicode stay safe.
+        String script = "export PATH=/data/data/com.termux/files/usr/bin:$PATH\n"
+                + "cd " + TERMUX_HOME + " || exit 1\n"
+                + "mkdir -p .buffy && cd .buffy\n"
+                + "echo '" + b64 + "' | base64 -d > main." + ext + "\n"
+                + runCmd + "\n";
+
+        int reqCode = ++termuxRequestCode;
+        try {
+            Intent resultIntent = new Intent(TERMUX_RESULT_ACTION);
+            resultIntent.setPackage(getPackageName());
+            resultIntent.putExtra("id", id);
+            int flags = PendingIntent.FLAG_ONE_SHOT | PendingIntent.FLAG_UPDATE_CURRENT;
+            if (Build.VERSION.SDK_INT >= 31) flags |= PendingIntent.FLAG_MUTABLE;
+            PendingIntent pending = PendingIntent.getBroadcast(this, reqCode, resultIntent, flags);
+
+            Intent i = new Intent();
+            i.setClassName(TERMUX_PKG, TERMUX_RUN_SERVICE);
+            i.setAction(TERMUX_RUN_ACTION);
+            i.putExtra("com.termux.RUN_COMMAND_PATH", TERMUX_BASH);
+            i.putExtra("com.termux.RUN_COMMAND_ARGUMENTS", new String[]{"-c", script});
+            i.putExtra("com.termux.RUN_COMMAND_WORKDIR", TERMUX_HOME);
+            i.putExtra("com.termux.RUN_COMMAND_BACKGROUND", true);
+            i.putExtra("com.termux.RUN_COMMAND_SESSION_ACTION", "0");
+            i.putExtra("com.termux.RUN_COMMAND_COMMAND_LABEL", "Buffy code");
+            i.putExtra("com.termux.RUN_COMMAND_PENDING_INTENT", pending);
+            startService(i);
+        } catch (Exception e) {
+            emitTermuxResult(id, false, "", "", -1, "START_FAILED: " + e.getMessage());
+        }
+    }
+
+    private void handleTermuxResult(Intent intent) {
+        if (intent == null) return;
+        String id = intent.getStringExtra("id");
+        if (id == null) return;
+        Bundle bundle = intent.getBundleExtra("result");
+        if (bundle == null) {
+            emitTermuxResult(id, false, "", "", -1, "NO_RESULT");
+            return;
+        }
+        String stdout = bundle.getString("stdout", "");
+        String stderr = bundle.getString("stderr", "");
+        int exitCode = bundle.getInt("exitCode", -1);
+        int err = bundle.getInt("err", -1);
+        String errmsg = bundle.getString("errmsg", "");
+        boolean transportOk = (errmsg == null || errmsg.isEmpty()) && (err == -1 || err == 0);
+        emitTermuxResult(id, transportOk,
+                stdout == null ? "" : stdout,
+                stderr == null ? "" : stderr,
+                exitCode,
+                errmsg == null ? "" : errmsg);
+    }
+
+    private void emitTermuxResult(final String id, final boolean ok, final String stdout,
+                                  final String stderr, final int exitCode, final String errmsg) {
+        final String js = "window.__buffyTermuxDone && window.__buffyTermuxDone("
+                + JSONObject.quote(id == null ? "" : id) + ","
+                + (ok ? "true" : "false") + ","
+                + JSONObject.quote(stdout == null ? "" : stdout) + ","
+                + JSONObject.quote(stderr == null ? "" : stderr) + ","
+                + exitCode + ","
+                + JSONObject.quote(errmsg == null ? "" : errmsg) + ")";
+        runOnUiThread(() -> {
+            if (webView != null) webView.evaluateJavascript(js, null);
+        });
     }
 
     private void handleChat(String id, String url, String apiKey, String body) {
