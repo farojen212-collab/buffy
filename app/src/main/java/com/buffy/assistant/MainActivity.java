@@ -231,6 +231,12 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public String getLanguage() {
+            String code = Locale.getDefault().getLanguage();
+            return code == null ? "" : code;
+        }
+
+        @JavascriptInterface
         public void checkUpdate() {
             pool.execute(MainActivity.this::handleCheckUpdate);
         }

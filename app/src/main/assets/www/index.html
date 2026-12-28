@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>بافی — دستیار هوشمند</title>
+  <title data-i18n="appTitle">بافی — دستیار هوشمند</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
@@ -92,7 +92,7 @@ button { cursor: pointer; }
   background: rgba(10, 15, 30, 0.55);
   backdrop-filter: blur(22px);
   -webkit-backdrop-filter: blur(22px);
-  border-left: 1px solid var(--border);
+  border-inline-end: 1px solid var(--border);
 }
 .brand { display: flex; align-items: center; gap: 12px; padding: 4px 6px 18px; }
 .brand-mark {
@@ -131,7 +131,7 @@ button { cursor: pointer; }
   background: transparent;
   color: #c4cfe8;
   font-size: 13.5px;
-  text-align: right;
+  text-align: start;
   transition: background 0.15s, border-color 0.15s;
 }
 .chat-item:hover { background: rgba(140, 160, 255, 0.08); }
@@ -220,7 +220,7 @@ button { cursor: pointer; }
 .grad { background: linear-gradient(120deg, #9aa8ff, #c790ff 55%, #5fe6d8); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .welcome p { color: var(--muted); font-size: 15px; margin-bottom: 30px; }
 
-.suggestions { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; text-align: right; }
+.suggestions { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; text-align: start; }
 .suggestion {
   display: flex; align-items: center; gap: 12px;
   padding: 15px 16px;
@@ -228,7 +228,7 @@ button { cursor: pointer; }
   border: 1px solid var(--border);
   background: rgba(20, 28, 52, 0.55);
   backdrop-filter: blur(10px);
-  text-align: right;
+  text-align: start;
   transition: transform 0.18s, border-color 0.18s, background 0.18s, box-shadow 0.18s;
 }
 .suggestion:hover {
@@ -273,12 +273,12 @@ button { cursor: pointer; }
   background: rgba(20, 28, 52, 0.6);
   border: 1px solid var(--border);
   backdrop-filter: blur(10px);
-  border-top-right-radius: 5px;
+  border-start-start-radius: 5px;
 }
 .msg.user .bubble {
   background: linear-gradient(135deg, #5f6fff, #9656f0);
   border: 1px solid rgba(255, 255, 255, 0.14);
-  border-top-left-radius: 5px;
+  border-start-end-radius: 5px;
   color: #fff;
   box-shadow: 0 10px 28px rgba(96, 90, 255, 0.32);
 }
@@ -288,7 +288,7 @@ button { cursor: pointer; }
 .bubble h1 { font-size: 19px; }
 .bubble h2 { font-size: 17px; }
 .bubble h3 { font-size: 15px; }
-.bubble ul, .bubble ol { margin: 6px 0 10px; padding-right: 20px; }
+.bubble ul, .bubble ol { margin: 6px 0 10px; padding-inline-start: 20px; }
 .bubble li { margin-bottom: 4px; }
 .bubble a { color: #93b4ff; }
 .bubble strong { color: #fff; }
@@ -342,7 +342,8 @@ button { cursor: pointer; }
 .composer {
   max-width: 800px; margin: 0 auto;
   display: flex; align-items: flex-end; gap: 10px;
-  padding: 9px 9px 9px 14px;
+  padding-block: 9px;
+  padding-inline: 14px 9px;
   border-radius: 20px;
   border: 1px solid var(--border-strong);
   background: rgba(15, 22, 42, 0.82);
@@ -472,13 +473,14 @@ button { cursor: pointer; }
 @media (max-width: 860px) {
   .app { grid-template-columns: 1fr; }
   .sidebar {
-    position: fixed; inset: 0 auto 0 0;
+    position: fixed; inset-block: 0; inset-inline-start: 0;
     width: 288px; max-width: 85vw;
     z-index: 40;
     transform: translateX(-100%);
     transition: transform 0.25s ease;
     background: rgba(9, 14, 28, 0.92);
   }
+  html[dir="rtl"] .sidebar { transform: translateX(100%); }
   .app.sidebar-open .sidebar { transform: translateX(0); }
   .app.sidebar-open .scrim { display: block; position: fixed; inset: 0; z-index: 30; background: rgba(0,0,0,.55); }
   .menu-btn { display: inline-grid; }
@@ -510,25 +512,25 @@ button { cursor: pointer; }
       <div class="brand">
         <div class="brand-mark">B</div>
         <div class="brand-text">
-          <strong>بافی</strong>
-          <span>دستیار هوشمند</span>
+          <strong data-i18n="brandName">بافی</strong>
+          <span data-i18n="brandTag">دستیار هوشمند</span>
         </div>
       </div>
 
       <button class="new-chat" id="newChatBtn">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
-        گفتگوی جدید
+        <span data-i18n="newChat">گفتگوی جدید</span>
       </button>
 
-      <div class="chats-label">گفتگوها</div>
-      <nav class="chat-list" id="chatList" aria-label="گفتگوها"></nav>
+      <div class="chats-label" data-i18n="chats">گفتگوها</div>
+      <nav class="chat-list" id="chatList" aria-label="گفتگوها" data-i18n-aria="chats"></nav>
 
       <div class="sidebar-foot">
         <button class="ghost-btn" id="openSettingsBtn">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.56V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.1-1.56 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.56-1H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.56-1.1 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34h.01a1.7 1.7 0 0 0 1-1.56V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.56 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87v.01a1.7 1.7 0 0 0 1.56 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.56 1z"/></svg>
-          تنظیمات اتصال
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.56V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.1-1.56 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.56-1H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.56-1.1 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34h.01a1.7 1.7 0 0 0 1-1.56V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.56 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87v.01a1.7 1.7 0 0 0 1.56 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.56 1z"/>        </svg>
+          <span data-i18n="settingsConn">تنظیمات اتصال</span>
         </button>
-        <div class="status" id="connStatus"><span class="dot"></span><span class="status-text">حالت نمایشی</span></div>
+        <div class="status" id="connStatus"><span class="dot"></span><span class="status-text" data-i18n="demoMode">حالت نمایشی</span></div>
       </div>
     </aside>
 
@@ -538,17 +540,17 @@ button { cursor: pointer; }
     <main class="main">
       <div class="update-bar" id="updateBar" hidden>
         <div class="update-msg"><span id="updateText"></span><small id="updateSub"></small></div>
-        <button type="button" class="update-btn" id="updateNowBtn">به‌روزرسانی</button>
-        <button type="button" class="update-btn update-later" id="updateLaterBtn">بعداً</button>
+        <button type="button" class="update-btn" id="updateNowBtn" data-i18n="updateNow">به‌روزرسانی</button>
+        <button type="button" class="update-btn update-later" id="updateLaterBtn" data-i18n="updateLater">بعداً</button>
       </div>
       <header class="topbar">
-        <button class="icon-btn menu-btn" id="menuBtn" aria-label="منو">
+        <button class="icon-btn menu-btn" id="menuBtn" aria-label="منو" data-i18n-aria="menu">
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
         </button>
-        <div class="topbar-title" id="chatTitle">گفتگوی جدید</div>
+        <div class="topbar-title" id="chatTitle" data-i18n="newChatTitle">گفتگوی جدید</div>
         <div class="topbar-actions">
-          <span class="model-chip" id="modelChip">حالت نمایشی</span>
-          <button class="icon-btn" id="topSettingsBtn" aria-label="تنظیمات">
+          <span class="model-chip" id="modelChip" data-i18n="demoMode">حالت نمایشی</span>
+          <button class="icon-btn" id="topSettingsBtn" aria-label="تنظیمات" data-i18n-aria="settings">
             <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.56V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.1-1.56 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.56-1H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.56-1.1 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34h.01a1.7 1.7 0 0 0 1-1.56V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.56 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87v.01a1.7 1.7 0 0 0 1.56 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.56 1z"/></svg>
           </button>
         </div>
@@ -558,24 +560,24 @@ button { cursor: pointer; }
         <!-- Welcome -->
         <div class="welcome" id="welcome">
           <div class="welcome-orb"><span>B</span></div>
-          <h1>سلام، من <span class="grad">بافی</span>‌ام</h1>
-          <p>دستیار هوشمند شما برای نوشتن کد، پاسخ به پرسش‌ها و ساختن ایده‌ها.<br>یک پرسش بنویسید یا یکی از پیشنهادها را انتخاب کنید.</p>
+          <h1 data-i18n-html="welcomeTitle">سلام، من <span class="grad">بافی</span>‌ام</h1>
+          <p data-i18n-html="welcomeSub">دستیار هوشمند شما برای نوشتن کد، پاسخ به پرسش‌ها و ساختن ایده‌ها.<br>یک پرسش بنویسید یا یکی از پیشنهادها را انتخاب کنید.</p>
           <div class="suggestions" id="suggestions">
-            <button class="suggestion" data-prompt="یک تابع جاوااسکریپت بنویس که تاریخ شمسی را به میلادی تبدیل کند.">
+            <button class="suggestion" data-prompt="یک تابع جاوااسکریپت بنویس که تاریخ شمسی را به میلادی تبدیل کند." data-i18n-prompt="s1p">
               <span class="s-ico">⌘</span>
-              <span><strong>نوشتن کد</strong><small>تبدیل تاریخ شمسی به میلادی</small></span>
+              <span><strong data-i18n="s1t">نوشتن کد</strong><small data-i18n="s1s">تبدیل تاریخ شمسی به میلادی</small></span>
             </button>
-            <button class="suggestion" data-prompt="این خطای جاوااسکریپت را توضیح بده: Cannot read properties of undefined (reading 'map')">
+            <button class="suggestion" data-prompt="این خطای جاوااسکریپت را توضیح بده: Cannot read properties of undefined (reading 'map')" data-i18n-prompt="s2p">
               <span class="s-ico">!</span>
-              <span><strong>رفع خطا</strong><small>توضیح یک خطای رایج</small></span>
+              <span><strong data-i18n="s2t">رفع خطا</strong><small data-i18n="s2s">توضیح یک خطای رایج</small></span>
             </button>
-            <button class="suggestion" data-prompt="یک متن کوتاه و رسمی برای معرفی یک محصول نرم‌افزاری بنویس.">
+            <button class="suggestion" data-prompt="یک متن کوتاه و رسمی برای معرفی یک محصول نرم‌افزاری بنویس." data-i18n-prompt="s3p">
               <span class="s-ico">✎</span>
-              <span><strong>نوشتن متن</strong><small>متن معرفی محصول</small></span>
+              <span><strong data-i18n="s3t">نوشتن متن</strong><small data-i18n="s3s">متن معرفی محصول</small></span>
             </button>
-            <button class="suggestion" data-prompt="ایده‌هایی برای یادگیری برنامه‌نویسی در ۳۰ روز بده.">
+            <button class="suggestion" data-prompt="ایده‌هایی برای یادگیری برنامه‌نویسی در ۳۰ روز بده." data-i18n-prompt="s4p">
               <span class="s-ico">✦</span>
-              <span><strong>ایده‌پردازی</strong><small>برنامه یادگیری ۳۰ روزه</small></span>
+              <span><strong data-i18n="s4t">ایده‌پردازی</strong><small data-i18n="s4s">برنامه یادگیری ۳۰ روزه</small></span>
             </button>
           </div>
         </div>
@@ -585,12 +587,12 @@ button { cursor: pointer; }
 
       <footer class="composer-wrap">
         <form class="composer" id="composer">
-          <textarea id="input" rows="1" placeholder="پیام خود را بنویسید…" autocomplete="off" enterkeyhint="send"></textarea>
-          <button type="submit" class="send-btn" id="sendBtn" aria-label="ارسال">
+          <textarea id="input" rows="1" placeholder="پیام خود را بنویسید…" data-i18n-placeholder="inputPlaceholder" autocomplete="off" enterkeyhint="send"></textarea>
+          <button type="submit" class="send-btn" id="sendBtn" aria-label="ارسال" data-i18n-aria="send">
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4 20-7z"/></svg>
           </button>
         </form>
-        <p class="composer-hint">Enter برای ارسال · Shift + Enter برای خط جدید</p>
+        <p class="composer-hint" data-i18n="hint">Enter برای ارسال · Shift + Enter برای خط جدید</p>
       </footer>
     </main>
   </div>
@@ -599,57 +601,71 @@ button { cursor: pointer; }
   <div class="modal" id="settingsModal" hidden>
     <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
       <div class="modal-head">
-        <h2 id="settingsTitle">تنظیمات اتصال</h2>
-        <button class="icon-btn" id="closeSettingsBtn" aria-label="بستن">
+        <h2 id="settingsTitle" data-i18n="settingsConn">تنظیمات اتصال</h2>
+        <button class="icon-btn" id="closeSettingsBtn" aria-label="بستن" data-i18n-aria="close">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
         </button>
       </div>
-      <p class="modal-desc">برای پاسخ‌های واقعی، مشخصات یک سرویس سازگار با OpenAI را وارد کنید. بدون آن، سایت در حالت نمایشی کار می‌کند.</p>
+      <p class="modal-desc" data-i18n="settingsDesc">برای پاسخ‌های واقعی، مشخصات یک سرویس سازگار با OpenAI را وارد کنید. بدون آن، سایت در حالت نمایشی کار می‌کند.</p>
 
       <label class="field">
-        <span>سرویس آماده</span>
-        <select id="presetSelect">
-          <option value="">انتخاب کنید (اختیاری)</option>
-          <option value="baseten">Baseten</option>
-          <option value="openai">OpenAI</option>
-          <option value="custom">سفارشی</option>
+        <span data-i18n="languageLabel">زبان</span>
+        <select id="languageSelect">
+          <option value="system" data-i18n="languageSystem">زبان گوشی (پیش‌فرض)</option>
+          <option value="fa">فارسی</option>
+          <option value="en">English</option>
+          <option value="ar">العربية</option>
+          <option value="fr">Français</option>
+          <option value="de">Deutsch</option>
+          <option value="ru">Русский</option>
+          <option value="he">עברית</option>
         </select>
       </label>
 
       <label class="field">
-        <span>آدرس پایه API</span>
+        <span data-i18n="presetLabel">سرویس آماده</span>
+        <select id="presetSelect">
+          <option value="" data-i18n="presetPlaceholder">انتخاب کنید (اختیاری)</option>
+          <option value="baseten">Baseten</option>
+          <option value="openai">OpenAI</option>
+          <option value="custom" data-i18n="custom">سفارشی</option>
+        </select>
+      </label>
+
+      <label class="field">
+        <span data-i18n="baseUrlLabel">آدرس پایه API</span>
         <input type="url" id="baseUrlInput" dir="ltr" placeholder="https://inference.baseten.co/v1">
       </label>
 
       <label class="field">
-        <span>نام مدل</span>
-        <input type="text" id="modelInput" dir="ltr" placeholder="مثلاً deepseek-ai/DeepSeek-V4">
+        <span data-i18n="modelLabel">نام مدل</span>
+        <input type="text" id="modelInput" dir="ltr" placeholder="مثلاً deepseek-ai/DeepSeek-V4" data-i18n-placeholder="modelPlaceholder">
       </label>
 
       <label class="field">
-        <span>کلید API</span>
+        <span data-i18n="apiKeyLabel">کلید API</span>
         <div class="secret-row">
-          <input type="password" id="apiKeyInput" dir="ltr" placeholder="کلید خود را اینجا بگذارید">
-          <button type="button" class="icon-btn" id="toggleKeyBtn" aria-label="نمایش کلید">
+          <input type="password" id="apiKeyInput" dir="ltr" placeholder="کلید خود را اینجا بگذارید" data-i18n-placeholder="apiKeyPlaceholder">
+          <button type="button" class="icon-btn" id="toggleKeyBtn" aria-label="نمایش کلید" data-i18n-aria="showKey">
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>
           </button>
         </div>
-        <small>کلید فقط در همین مرورگر ذخیره می‌شود و جایی ارسال نمی‌شود.</small>
+        <small data-i18n="keyNote">کلید فقط در همین مرورگر ذخیره می‌شود و جایی ارسال نمی‌شود.</small>
       </label>
 
       <label class="field">
-        <span>شخصیت دستیار</span>
+        <span data-i18n="systemPromptLabel">شخصیت دستیار</span>
         <textarea id="systemPromptInput" rows="3"></textarea>
       </label>
 
       <div class="update-row">
-        <span>نسخه اپ: <b id="appVersionLabel" dir="ltr">—</b></span>
-        <button type="button" class="ghost-btn" id="checkUpdateBtn">بررسی به‌روزرسانی</button>
+        <span><span data-i18n="appVersion">نسخه اپ:</span> <b id="appVersionLabel" dir="ltr">—</b></span>
+        <button type="button" class="ghost-btn" id="checkUpdateBtn" data-i18n="checkUpdate">بررسی به‌روزرسانی</button>
       </div>
 
       <div class="modal-actions">
-        <button type="button" class="primary-btn" id="saveSettingsBtn">ذخیره</button>
-        <button type="button" class="ghost-btn" id="clearSettingsBtn">پاک کردن اتصال</button>
+        <button type="button" class="primary-btn" id="saveSettingsBtn" data-i18n="save">ذخیره</button>
+        <button type="button" class="ghost-btn" id="clearSettingsBtn" data-i18n="clearConn">پاک کردن اتصال</button>
       </div>
     </div>
   </div>
@@ -662,8 +678,618 @@ button { cursor: pointer; }
 
   const STORAGE_CHATS = "buffy.chats.v1";
   const STORAGE_SETTINGS = "buffy.settings.v1";
-  const DEFAULT_PROMPT =
-    "تو بافی هستی، یک دستیار هوشمند، دقیق و حرفه‌ای. به زبان فارسی و شیوا پاسخ بده. پاسخ‌ها را کوتاه، روشن و ساخت‌یافته بنویس. برای کد از بلوک کد با نام زبان استفاده کن.";
+  const JALALI_CODE = "function jalaliToGregorian(jy, jm, jd) {\n  const g_d_m = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334];\n  let jy2 = jy > 979 ? 32 : 0;\n  let days = 365 * jy + Math.floor(jy / 33) * 8 + Math.floor(((jy % 33) + 3) / 4) + 78 + jd +\n    (jm < 7 ? (jm - 1) * 31 : (jm - 7) * 30 + 186);\n  jy2 += 400;\n  let gy = days > 79 ? 400 + Math.floor((days - 79) / 391) : 0;\n  days = days > 79 ? days - 391 * Math.floor((days - 79) / 391) : days;\n  let gm = days > 0 ? 1 : 12;\n  let gd = days > 0 ? days : days + 391;\n  return { gy, gm, gd };\n}";
+
+  const I18N = {
+    fa: {
+      dir: "rtl",
+      appTitle: "بافی — دستیار هوشمند",
+      brandName: "بافی",
+      brandTag: "دستیار هوشمند",
+      newChat: "گفتگوی جدید",
+      newChatTitle: "گفتگوی جدید",
+      chats: "گفتگوها",
+      settingsConn: "تنظیمات اتصال",
+      demoMode: "حالت نمایشی",
+      connected: "متصل به مدل",
+      menu: "منو",
+      settings: "تنظیمات",
+      welcomeTitle: "سلام، من {name}‌ام",
+      welcomeSub: "دستیار هوشمند شما برای نوشتن کد، پاسخ به پرسش‌ها و ساختن ایده‌ها.<br>یک پرسش بنویسید یا یکی از پیشنهادها را انتخاب کنید.",
+      s1t: "نوشتن کد",
+      s1s: "تبدیل تاریخ شمسی به میلادی",
+      s1p: "یک تابع جاوااسکریپت بنویس که تاریخ شمسی را به میلادی تبدیل کند.",
+      s2t: "رفع خطا",
+      s2s: "توضیح یک خطای رایج",
+      s2p: "این خطای جاوااسکریپت را توضیح بده: Cannot read properties of undefined (reading 'map')",
+      s3t: "نوشتن متن",
+      s3s: "متن معرفی محصول",
+      s3p: "یک متن کوتاه و رسمی برای معرفی یک محصول نرم‌افزاری بنویس.",
+      s4t: "ایده‌پردازی",
+      s4s: "برنامه یادگیری ۳۰ روزه",
+      s4p: "ایده‌هایی برای یادگیری برنامه‌نویسی در ۳۰ روز بده.",
+      inputPlaceholder: "پیام خود را بنویسید…",
+      send: "ارسال",
+      hint: "Enter برای ارسال · Shift + Enter برای خط جدید",
+      emptyChats: "هنوز گفتگویی ندارید",
+      deleteChat: "حذف گفتگو",
+      copy: "کپی",
+      copied: "کپی شد ✓",
+      userInitial: "ش",
+      settingsDesc: "برای پاسخ‌های واقعی، مشخصات یک سرویس سازگار با OpenAI را وارد کنید. بدون آن، سایت در حالت نمایشی کار می‌کند.",
+      presetLabel: "سرویس آماده",
+      presetPlaceholder: "انتخاب کنید (اختیاری)",
+      custom: "سفارشی",
+      baseUrlLabel: "آدرس پایه API",
+      modelLabel: "نام مدل",
+      modelPlaceholder: "مثلاً deepseek-ai/DeepSeek-V4",
+      apiKeyLabel: "کلید API",
+      apiKeyPlaceholder: "کلید خود را اینجا بگذارید",
+      showKey: "نمایش کلید",
+      keyNote: "کلید فقط در همین مرورگر ذخیره می‌شود و جایی ارسال نمی‌شود.",
+      systemPromptLabel: "شخصیت دستیار",
+      languageLabel: "زبان",
+      languageSystem: "زبان گوشی (پیش‌فرض)",
+      appVersion: "نسخه اپ:",
+      checkUpdate: "بررسی به‌روزرسانی",
+      save: "ذخیره",
+      clearConn: "پاک کردن اتصال",
+      close: "بستن",
+      updateAvailable: "نسخه جدید {v} آماده است",
+      updateSubDefault: "برای دریافت، دکمه به‌روزرسانی را بزنید.",
+      updateNow: "به‌روزرسانی",
+      updateLater: "بعداً",
+      downloading: "در حال دریافت…",
+      downloadingPct: "در حال دریافت… {n}٪",
+      waitDownload: "لطفاً صبر کنید. پس از دریافت، پنجره نصب باز می‌شود.",
+      installing: "در حال نصب…",
+      confirmInstall: "پنجره نصب را تأیید کنید.",
+      permissionMsg: "اجازه نصب را فعال کنید و دوباره دکمه به‌روزرسانی را بزنید.",
+      retry: "تلاش دوباره",
+      updateError: "دریافت انجام نشد. اتصال اینترنت را بررسی کنید.",
+      fetching: "در حال دریافت نسخه جدید…",
+      checking: "در حال بررسی…",
+      updateAvailableLabel: "نسخه {v} موجود است",
+      upToDate: "اپ به‌روز است ✓",
+      checkFailed: "بررسی ناموفق",
+      nativeConnFail: "اتصال برقرار نشد",
+      emptyReply: "پاسخ خالی از سرویس",
+      connError: "اتصال به مدل برقرار نشد.\n\n**جزئیات:** {err}\n\nآدرس پایه، نام مدل و کلید API را در تنظیمات بررسی کنید.",
+      defaultPrompt: "تو بافی هستی، یک دستیار هوشمند، دقیق و حرفه‌ای. به زبان فارسی و شیوا پاسخ بده. پاسخ‌ها را کوتاه، روشن و ساخت‌یافته بنویس. برای کد از بلوک کد با نام زبان استفاده کن.",
+      demoCodeIntro: "برای تبدیل تاریخ شمسی به میلادی می‌توانید از تابع زیر استفاده کنید:",
+      demoCodeOutro: "این کد سال، ماه و روز شمسی را می‌گیرد و معادل میلادی را برمی‌گرداند.",
+      demoError: "این خطا وقتی رخ می‌دهد که مقدار متغیر `undefined` باشد و کد بخواهد از آن متد `map` را صدا بزند.\n\n**راه‌حل‌ها:**\n- قبل از استفاده مقدار را بررسی کنید: `if (Array.isArray(list))`\n- از مقدار پیش‌فرض استفاده کنید: `(list || []).map(...)`\n- مطمئن شوید داده‌ای که از سرور می‌آید واقعاً آرایه است.",
+      demoText: "**بافی؛ دستیار هوشمند شما**\n\nبافی یک دستیار هوشمند برای نوشتن کد، پاسخ به پرسش‌ها و حل مسائل روزمره است. با رابط کاربری ساده و فارسی، کار را سریع‌تر و دقیق‌تر انجام می‌دهید.\n\n- پاسخ سریع و دقیق\n- پشتیبانی کامل از زبان فارسی\n- طراحی مدرن و سبک",
+      demoPlan: "یک برنامه پیشنهادی ۳۰ روزه:\n\n1. **هفته اول:** مبانی زبان، متغیرها، شرط‌ها و حلقه‌ها\n2. **هفته دوم:** توابع، آرایه‌ها و تمرین‌های کوچک\n3. **هفته سوم:** شیءگرایی، کار با فایل و API\n4. **هفته چهارم:** ساخت یک پروژه واقعی و انتشار آن\n\nهر روز حداقل ۳۰ دقیقه تمرین کنید.",
+      demoFallback: "این یک پاسخ نمایشی است. برای دریافت پاسخ واقعی از مدل هوشمند، از **تنظیمات اتصال** آدرس API، نام مدل و کلید خود را وارد کنید.\n\nپرسش شما: «{prompt}»",
+      demoNote: "\n\n---\n*حالت نمایشی: برای فعال کردن دستیار هوشمند، اتصال API را در تنظیمات وارد کنید.*",
+    },
+    en: {
+      dir: "ltr",
+      appTitle: "Buffy — Smart Assistant",
+      brandName: "Buffy",
+      brandTag: "Smart Assistant",
+      newChat: "New chat",
+      newChatTitle: "New chat",
+      chats: "Chats",
+      settingsConn: "Connection settings",
+      demoMode: "Demo mode",
+      connected: "Connected to model",
+      menu: "Menu",
+      settings: "Settings",
+      welcomeTitle: "Hi, I am {name}",
+      welcomeSub: "Your smart assistant for writing code, answering questions and building ideas.<br>Write a question or pick one of the suggestions.",
+      s1t: "Write code",
+      s1s: "Convert a date",
+      s1p: "Write a JavaScript function that converts a Jalali (Persian) date to Gregorian.",
+      s2t: "Fix an error",
+      s2s: "Explain a common error",
+      s2p: "Explain this JavaScript error: Cannot read properties of undefined (reading 'map')",
+      s3t: "Write text",
+      s3s: "Product introduction",
+      s3p: "Write a short, formal text to introduce a software product.",
+      s4t: "Brainstorm",
+      s4s: "30-day learning plan",
+      s4p: "Give me ideas to learn programming in 30 days.",
+      inputPlaceholder: "Type your message…",
+      send: "Send",
+      hint: "Enter to send · Shift + Enter for a new line",
+      emptyChats: "No chats yet",
+      deleteChat: "Delete chat",
+      copy: "Copy",
+      copied: "Copied ✓",
+      userInitial: "Y",
+      settingsDesc: "For real answers, enter the details of an OpenAI-compatible service. Without it, the app works in demo mode.",
+      presetLabel: "Preset service",
+      presetPlaceholder: "Choose (optional)",
+      custom: "Custom",
+      baseUrlLabel: "API base URL",
+      modelLabel: "Model name",
+      modelPlaceholder: "e.g. deepseek-ai/DeepSeek-V4",
+      apiKeyLabel: "API key",
+      apiKeyPlaceholder: "Put your key here",
+      showKey: "Show key",
+      keyNote: "The key is saved only in this browser and is never sent anywhere.",
+      systemPromptLabel: "Assistant persona",
+      languageLabel: "Language",
+      languageSystem: "Phone language (default)",
+      appVersion: "App version:",
+      checkUpdate: "Check for updates",
+      save: "Save",
+      clearConn: "Clear connection",
+      close: "Close",
+      updateAvailable: "Version {v} is ready",
+      updateSubDefault: "Tap Update to download it.",
+      updateNow: "Update",
+      updateLater: "Later",
+      downloading: "Downloading…",
+      downloadingPct: "Downloading… {n}%",
+      waitDownload: "Please wait. The install window opens after the download.",
+      installing: "Installing…",
+      confirmInstall: "Confirm the install window.",
+      permissionMsg: "Allow installs, then tap Update again.",
+      retry: "Try again",
+      updateError: "Download failed. Check your internet connection.",
+      fetching: "Downloading the new version…",
+      checking: "Checking…",
+      updateAvailableLabel: "Version {v} available",
+      upToDate: "App is up to date ✓",
+      checkFailed: "Check failed",
+      nativeConnFail: "Connection failed",
+      emptyReply: "Empty response from the service",
+      connError: "Could not connect to the model.\n\n**Details:** {err}\n\nCheck the base URL, model name and API key in settings.",
+      defaultPrompt: "You are Buffy, a smart, accurate and professional assistant. Reply in English, clearly and fluently. Keep answers short, clear and structured. For code, use fenced code blocks with the language name.",
+      demoCodeIntro: "To convert a Jalali date to Gregorian, use this function:",
+      demoCodeOutro: "This function takes a Jalali year, month and day and returns the Gregorian date.",
+      demoError: "This error happens when a variable is `undefined` and the code tries to call `.map` on it.\n\n**Fixes:**\n- Check the value first: `if (Array.isArray(list))`\n- Use a default value: `(list || []).map(...)`\n- Make sure the data from the server is really an array.",
+      demoText: "**Buffy — your smart assistant**\n\nBuffy is a smart assistant for writing code, answering questions and solving everyday tasks. With a simple interface, you work faster and more accurately.\n\n- Fast, accurate answers\n- Full support for English\n- Modern, light design",
+      demoPlan: "A suggested 30-day plan:\n\n1. **Week 1:** Language basics, variables, conditions and loops\n2. **Week 2:** Functions, arrays and small exercises\n3. **Week 3:** Objects, files and APIs\n4. **Week 4:** Build a real project and publish it\n\nPractise at least 30 minutes every day.",
+      demoFallback: "This is a demo answer. To get a real answer from the model, enter your API URL, model name and key in **Connection settings**.\n\nYour question: “{prompt}”",
+      demoNote: "\n\n---\n*Demo mode: to turn on the smart assistant, enter the API connection in settings.*",
+    },
+    ar: {
+      dir: "rtl",
+      appTitle: "بافي — مساعد ذكي",
+      brandName: "بافي",
+      brandTag: "مساعد ذكي",
+      newChat: "محادثة جديدة",
+      newChatTitle: "محادثة جديدة",
+      chats: "المحادثات",
+      settingsConn: "إعدادات الاتصال",
+      demoMode: "الوضع التجريبي",
+      connected: "متصل بالنموذج",
+      menu: "القائمة",
+      settings: "الإعدادات",
+      welcomeTitle: "مرحباً، أنا {name}",
+      welcomeSub: "مساعدك الذكي لكتابة الكود والإجابة عن الأسئلة وبناء الأفكار.<br>اكتب سؤالاً أو اختر أحد الاقتراحات.",
+      s1t: "كتابة كود",
+      s1s: "تحويل التاريخ الهجري الشمسي",
+      s1p: "اكتب دالة JavaScript تحوّل التاريخ الهجري الشمسي (الفارسي) إلى الميلادي.",
+      s2t: "حل خطأ",
+      s2s: "شرح خطأ شائع",
+      s2p: "اشرح هذا الخطأ في JavaScript: Cannot read properties of undefined (reading 'map')",
+      s3t: "كتابة نص",
+      s3s: "نص تقديم منتج",
+      s3p: "اكتب نصاً قصيراً ورسمياً لتقديم منتج برمجي.",
+      s4t: "توليد أفكار",
+      s4s: "خطة تعلّم لـ 30 يوماً",
+      s4p: "أعطني أفكاراً لتعلّم البرمجة في 30 يوماً.",
+      inputPlaceholder: "اكتب رسالتك…",
+      send: "إرسال",
+      hint: "Enter للإرسال · Shift + Enter لسطر جديد",
+      emptyChats: "لا توجد محادثات بعد",
+      deleteChat: "حذف المحادثة",
+      copy: "نسخ",
+      copied: "تم النسخ ✓",
+      userInitial: "أ",
+      settingsDesc: "للحصول على إجابات حقيقية، أدخل بيانات خدمة متوافقة مع OpenAI. بدونها يعمل التطبيق في الوضع التجريبي.",
+      presetLabel: "خدمة جاهزة",
+      presetPlaceholder: "اختر (اختياري)",
+      custom: "مخصص",
+      baseUrlLabel: "عنوان API الأساسي",
+      modelLabel: "اسم النموذج",
+      modelPlaceholder: "مثلاً deepseek-ai/DeepSeek-V4",
+      apiKeyLabel: "مفتاح API",
+      apiKeyPlaceholder: "ضع مفتاحك هنا",
+      showKey: "إظهار المفتاح",
+      keyNote: "يُحفظ المفتاح في هذا المتصفح فقط ولا يُرسل إلى أي مكان.",
+      systemPromptLabel: "شخصية المساعد",
+      languageLabel: "اللغة",
+      languageSystem: "لغة الهاتف (افتراضي)",
+      appVersion: "إصدار التطبيق:",
+      checkUpdate: "التحقق من التحديثات",
+      save: "حفظ",
+      clearConn: "مسح الاتصال",
+      close: "إغلاق",
+      updateAvailable: "الإصدار {v} جاهز",
+      updateSubDefault: "اضغط تحديث للتنزيل.",
+      updateNow: "تحديث",
+      updateLater: "لاحقاً",
+      downloading: "جارٍ التنزيل…",
+      downloadingPct: "جارٍ التنزيل… {n}٪",
+      waitDownload: "يرجى الانتظار. ستفتح نافذة التثبيت بعد التنزيل.",
+      installing: "جارٍ التثبيت…",
+      confirmInstall: "أكّد نافذة التثبيت.",
+      permissionMsg: "اسمح بالتثبيت ثم اضغط تحديث مرة أخرى.",
+      retry: "إعادة المحاولة",
+      updateError: "فشل التنزيل. تحقق من اتصال الإنترنت.",
+      fetching: "جارٍ تنزيل الإصدار الجديد…",
+      checking: "جارٍ التحقق…",
+      updateAvailableLabel: "الإصدار {v} متاح",
+      upToDate: "التطبيق محدّث ✓",
+      checkFailed: "فشل التحقق",
+      nativeConnFail: "تعذّر الاتصال",
+      emptyReply: "رد فارغ من الخدمة",
+      connError: "تعذّر الاتصال بالنموذج.\n\n**التفاصيل:** {err}\n\nتحقق من عنوان API واسم النموذج ومفتاح API في الإعدادات.",
+      defaultPrompt: "أنت بافي، مساعد ذكي ودقيق ومحترف. أجب بالعربية بأسلوب واضح وفصيح. اجعل الإجابات قصيرة وواضحة ومنظمة. للكود استخدم كتل كود مع اسم اللغة.",
+      demoCodeIntro: "لتحويل التاريخ الهجري الشمسي إلى الميلادي استخدم الدالة التالية:",
+      demoCodeOutro: "تأخذ هذه الدالة السنة والشهر واليوم الهجري الشمسي وتعيد التاريخ الميلادي.",
+      demoError: "يحدث هذا الخطأ عندما تكون قيمة المتغير `undefined` ويحاول الكود استدعاء `.map` منها.\n\n**الحلول:**\n- تحقق من القيمة قبل الاستخدام: `if (Array.isArray(list))`\n- استخدم قيمة افتراضية: `(list || []).map(...)`\n- تأكد أن البيانات القادمة من الخادم مصفوفة فعلاً.",
+      demoText: "**بافي؛ مساعدك الذكي**\n\nبافي مساعد ذكي لكتابة الكود والإجابة عن الأسئلة وحل المهام اليومية. بواجهة بسيطة تنجز العمل بسرعة ودقة أكبر.\n\n- إجابات سريعة ودقيقة\n- دعم كامل للغة العربية\n- تصميم عصري وخفيف",
+      demoPlan: "خطة مقترحة لـ 30 يوماً:\n\n1. **الأسبوع الأول:** أساسيات اللغة والمتغيرات والشروط والحلقات\n2. **الأسبوع الثاني:** الدوال والمصفوفات وتمارين صغيرة\n3. **الأسبوع الثالث:** الكائنات والملفات وواجهات API\n4. **الأسبوع الرابع:** بناء مشروع حقيقي ونشره\n\nتدرّب 30 دقيقة على الأقل كل يوم.",
+      demoFallback: "هذه إجابة تجريبية. للحصول على إجابة حقيقية من النموذج، أدخل عنوان API واسم النموذج ومفتاحك في **إعدادات الاتصال**.\n\nسؤالك: «{prompt}»",
+      demoNote: "\n\n---\n*الوضع التجريبي: لتفعيل المساعد الذكي أدخل اتصال API في الإعدادات.*",
+    },
+    fr: {
+      dir: "ltr",
+      appTitle: "Buffy — Assistant intelligent",
+      brandName: "Buffy",
+      brandTag: "Assistant intelligent",
+      newChat: "Nouvelle conversation",
+      newChatTitle: "Nouvelle conversation",
+      chats: "Conversations",
+      settingsConn: "Paramètres de connexion",
+      demoMode: "Mode démo",
+      connected: "Connecté au modèle",
+      menu: "Menu",
+      settings: "Paramètres",
+      welcomeTitle: "Bonjour, je suis {name}",
+      welcomeSub: "Votre assistant intelligent pour écrire du code, répondre aux questions et construire des idées.<br>Écrivez une question ou choisissez une suggestion.",
+      s1t: "Écrire du code",
+      s1s: "Convertir une date",
+      s1p: "Écris une fonction JavaScript qui convertit une date jalali (persane) en date grégorienne.",
+      s2t: "Corriger une erreur",
+      s2s: "Expliquer une erreur courante",
+      s2p: "Explique cette erreur JavaScript : Cannot read properties of undefined (reading 'map')",
+      s3t: "Rédiger un texte",
+      s3s: "Présentation d'un produit",
+      s3p: "Écris un texte court et formel pour présenter un produit logiciel.",
+      s4t: "Trouver des idées",
+      s4s: "Plan d'apprentissage de 30 jours",
+      s4p: "Donne-moi des idées pour apprendre la programmation en 30 jours.",
+      inputPlaceholder: "Écrivez votre message…",
+      send: "Envoyer",
+      hint: "Entrée pour envoyer · Maj + Entrée pour une nouvelle ligne",
+      emptyChats: "Aucune conversation",
+      deleteChat: "Supprimer la conversation",
+      copy: "Copier",
+      copied: "Copié ✓",
+      userInitial: "V",
+      settingsDesc: "Pour des réponses réelles, saisissez les informations d'un service compatible OpenAI. Sans cela, l'application fonctionne en mode démo.",
+      presetLabel: "Service prédéfini",
+      presetPlaceholder: "Choisir (facultatif)",
+      custom: "Personnalisé",
+      baseUrlLabel: "URL de base de l'API",
+      modelLabel: "Nom du modèle",
+      modelPlaceholder: "ex. deepseek-ai/DeepSeek-V4",
+      apiKeyLabel: "Clé API",
+      apiKeyPlaceholder: "Mettez votre clé ici",
+      showKey: "Afficher la clé",
+      keyNote: "La clé est enregistrée seulement dans ce navigateur et n'est envoyée nulle part.",
+      systemPromptLabel: "Personnalité de l'assistant",
+      languageLabel: "Langue",
+      languageSystem: "Langue du téléphone (par défaut)",
+      appVersion: "Version de l'app :",
+      checkUpdate: "Vérifier les mises à jour",
+      save: "Enregistrer",
+      clearConn: "Effacer la connexion",
+      close: "Fermer",
+      updateAvailable: "La version {v} est prête",
+      updateSubDefault: "Appuyez sur Mettre à jour pour la télécharger.",
+      updateNow: "Mettre à jour",
+      updateLater: "Plus tard",
+      downloading: "Téléchargement…",
+      downloadingPct: "Téléchargement… {n} %",
+      waitDownload: "Veuillez patienter. La fenêtre d'installation s'ouvrira après le téléchargement.",
+      installing: "Installation…",
+      confirmInstall: "Confirmez la fenêtre d'installation.",
+      permissionMsg: "Autorisez l'installation, puis appuyez de nouveau sur Mettre à jour.",
+      retry: "Réessayer",
+      updateError: "Échec du téléchargement. Vérifiez votre connexion Internet.",
+      fetching: "Téléchargement de la nouvelle version…",
+      checking: "Vérification…",
+      updateAvailableLabel: "Version {v} disponible",
+      upToDate: "L'application est à jour ✓",
+      checkFailed: "Échec de la vérification",
+      nativeConnFail: "Connexion impossible",
+      emptyReply: "Réponse vide du service",
+      connError: "Impossible de se connecter au modèle.\n\n**Détails :** {err}\n\nVérifiez l'URL de base, le nom du modèle et la clé API dans les paramètres.",
+      defaultPrompt: "Tu es Buffy, un assistant intelligent, précis et professionnel. Réponds en français, clairement et avec fluidité. Fais des réponses courtes, claires et structurées. Pour le code, utilise des blocs de code avec le nom du langage.",
+      demoCodeIntro: "Pour convertir une date jalali en date grégorienne, utilisez cette fonction :",
+      demoCodeOutro: "Cette fonction prend l'année, le mois et le jour jalali et renvoie la date grégorienne.",
+      demoError: "Cette erreur arrive quand une variable vaut `undefined` et que le code appelle `.map` dessus.\n\n**Solutions :**\n- Vérifiez la valeur avant : `if (Array.isArray(list))`\n- Utilisez une valeur par défaut : `(list || []).map(...)`\n- Vérifiez que les données du serveur sont bien un tableau.",
+      demoText: "**Buffy, votre assistant intelligent**\n\nBuffy est un assistant intelligent pour écrire du code, répondre aux questions et résoudre les tâches du quotidien. Avec une interface simple, vous travaillez plus vite et plus précisément.\n\n- Réponses rapides et précises\n- Prise en charge complète du français\n- Design moderne et léger",
+      demoPlan: "Un plan de 30 jours :\n\n1. **Semaine 1 :** bases du langage, variables, conditions et boucles\n2. **Semaine 2 :** fonctions, tableaux et petits exercices\n3. **Semaine 3 :** objets, fichiers et API\n4. **Semaine 4 :** créer un vrai projet et le publier\n\nPratiquez au moins 30 minutes par jour.",
+      demoFallback: "Ceci est une réponse de démonstration. Pour une vraie réponse du modèle, saisissez l'URL de l'API, le nom du modèle et votre clé dans **Paramètres de connexion**.\n\nVotre question : « {prompt} »",
+      demoNote: "\n\n---\n*Mode démo : pour activer l'assistant intelligent, saisissez la connexion API dans les paramètres.*",
+    },
+    de: {
+      dir: "ltr",
+      appTitle: "Buffy — Smarter Assistent",
+      brandName: "Buffy",
+      brandTag: "Smarter Assistent",
+      newChat: "Neuer Chat",
+      newChatTitle: "Neuer Chat",
+      chats: "Chats",
+      settingsConn: "Verbindungseinstellungen",
+      demoMode: "Demo-Modus",
+      connected: "Mit Modell verbunden",
+      menu: "Menü",
+      settings: "Einstellungen",
+      welcomeTitle: "Hallo, ich bin {name}",
+      welcomeSub: "Dein smarter Assistent zum Schreiben von Code, Beantworten von Fragen und Entwickeln von Ideen.<br>Schreibe eine Frage oder wähle einen Vorschlag.",
+      s1t: "Code schreiben",
+      s1s: "Datum umrechnen",
+      s1p: "Schreibe eine JavaScript-Funktion, die ein jalali-(persisches) Datum in ein gregorianisches umwandelt.",
+      s2t: "Fehler beheben",
+      s2s: "Häufigen Fehler erklären",
+      s2p: "Erkläre diesen JavaScript-Fehler: Cannot read properties of undefined (reading 'map')",
+      s3t: "Text schreiben",
+      s3s: "Produktvorstellung",
+      s3p: "Schreibe einen kurzen, formellen Text zur Vorstellung eines Softwareprodukts.",
+      s4t: "Ideen finden",
+      s4s: "30-Tage-Lernplan",
+      s4p: "Gib mir Ideen, um in 30 Tagen Programmieren zu lernen.",
+      inputPlaceholder: "Nachricht schreiben…",
+      send: "Senden",
+      hint: "Enter zum Senden · Umschalt + Enter für eine neue Zeile",
+      emptyChats: "Noch keine Chats",
+      deleteChat: "Chat löschen",
+      copy: "Kopieren",
+      copied: "Kopiert ✓",
+      userInitial: "B",
+      settingsDesc: "Für echte Antworten gib die Daten eines OpenAI-kompatiblen Dienstes ein. Ohne ihn läuft die App im Demo-Modus.",
+      presetLabel: "Vorlage-Dienst",
+      presetPlaceholder: "Auswählen (optional)",
+      custom: "Benutzerdefiniert",
+      baseUrlLabel: "API-Basis-URL",
+      modelLabel: "Modellname",
+      modelPlaceholder: "z. B. deepseek-ai/DeepSeek-V4",
+      apiKeyLabel: "API-Schlüssel",
+      apiKeyPlaceholder: "Schlüssel hier eingeben",
+      showKey: "Schlüssel anzeigen",
+      keyNote: "Der Schlüssel wird nur in diesem Browser gespeichert und nirgendwohin gesendet.",
+      systemPromptLabel: "Persönlichkeit des Assistenten",
+      languageLabel: "Sprache",
+      languageSystem: "Sprache des Telefons (Standard)",
+      appVersion: "App-Version:",
+      checkUpdate: "Nach Updates suchen",
+      save: "Speichern",
+      clearConn: "Verbindung löschen",
+      close: "Schließen",
+      updateAvailable: "Version {v} ist bereit",
+      updateSubDefault: "Tippe auf Aktualisieren, um sie herunterzuladen.",
+      updateNow: "Aktualisieren",
+      updateLater: "Später",
+      downloading: "Wird heruntergeladen…",
+      downloadingPct: "Wird heruntergeladen… {n} %",
+      waitDownload: "Bitte warten. Nach dem Download öffnet sich das Installationsfenster.",
+      installing: "Wird installiert…",
+      confirmInstall: "Bestätige das Installationsfenster.",
+      permissionMsg: "Erlaube die Installation und tippe erneut auf Aktualisieren.",
+      retry: "Erneut versuchen",
+      updateError: "Download fehlgeschlagen. Prüfe deine Internetverbindung.",
+      fetching: "Neue Version wird heruntergeladen…",
+      checking: "Wird geprüft…",
+      updateAvailableLabel: "Version {v} verfügbar",
+      upToDate: "App ist aktuell ✓",
+      checkFailed: "Prüfung fehlgeschlagen",
+      nativeConnFail: "Verbindung fehlgeschlagen",
+      emptyReply: "Leere Antwort vom Dienst",
+      connError: "Verbindung zum Modell fehlgeschlagen.\n\n**Details:** {err}\n\nPrüfe Basis-URL, Modellname und API-Schlüssel in den Einstellungen.",
+      defaultPrompt: "Du bist Buffy, ein intelligenter, genauer und professioneller Assistent. Antworte auf Deutsch, klar und flüssig. Halte Antworten kurz, klar und strukturiert. Für Code nutze Codeblöcke mit dem Namen der Sprache.",
+      demoCodeIntro: "Um ein Jalali-Datum in ein gregorianisches Datum umzuwandeln, nutze diese Funktion:",
+      demoCodeOutro: "Die Funktion nimmt Jahr, Monat und Tag nach Jalali und gibt das gregorianische Datum zurück.",
+      demoError: "Dieser Fehler entsteht, wenn eine Variable `undefined` ist und der Code `.map` darauf aufruft.\n\n**Lösungen:**\n- Prüfe den Wert vorher: `if (Array.isArray(list))`\n- Nutze einen Standardwert: `(list || []).map(...)`\n- Stelle sicher, dass die Daten vom Server wirklich ein Array sind.",
+      demoText: "**Buffy – dein smarter Assistent**\n\nBuffy ist ein smarter Assistent zum Schreiben von Code, Beantworten von Fragen und Lösen von Alltagsaufgaben. Mit einer einfachen Oberfläche arbeitest du schneller und genauer.\n\n- Schnelle, genaue Antworten\n- Volle Unterstützung für Deutsch\n- Modernes, leichtes Design",
+      demoPlan: "Ein Vorschlag für 30 Tage:\n\n1. **Woche 1:** Sprachgrundlagen, Variablen, Bedingungen und Schleifen\n2. **Woche 2:** Funktionen, Arrays und kleine Übungen\n3. **Woche 3:** Objekte, Dateien und APIs\n4. **Woche 4:** Ein echtes Projekt bauen und veröffentlichen\n\nÜbe jeden Tag mindestens 30 Minuten.",
+      demoFallback: "Das ist eine Demo-Antwort. Für eine echte Antwort vom Modell gib API-URL, Modellname und Schlüssel in den **Verbindungseinstellungen** ein.\n\nDeine Frage: „{prompt}“",
+      demoNote: "\n\n---\n*Demo-Modus: Um den smarten Assistenten zu aktivieren, gib die API-Verbindung in den Einstellungen ein.*",
+    },
+    ru: {
+      dir: "ltr",
+      appTitle: "Баффи — умный ассистент",
+      brandName: "Баффи",
+      brandTag: "Умный ассистент",
+      newChat: "Новый чат",
+      newChatTitle: "Новый чат",
+      chats: "Чаты",
+      settingsConn: "Настройки подключения",
+      demoMode: "Демо-режим",
+      connected: "Подключено к модели",
+      menu: "Меню",
+      settings: "Настройки",
+      welcomeTitle: "Привет, я {name}",
+      welcomeSub: "Ваш умный ассистент для написания кода, ответов на вопросы и создания идей.<br>Напишите вопрос или выберите подсказку.",
+      s1t: "Написать код",
+      s1s: "Перевести дату",
+      s1p: "Напиши функцию на JavaScript, которая переводит дату по солнечной хиджре (персидский календарь) в григорианскую.",
+      s2t: "Исправить ошибку",
+      s2s: "Объяснить частую ошибку",
+      s2p: "Объясни эту ошибку JavaScript: Cannot read properties of undefined (reading 'map')",
+      s3t: "Написать текст",
+      s3s: "Представление продукта",
+      s3p: "Напиши короткий официальный текст для представления программного продукта.",
+      s4t: "Идеи",
+      s4s: "План обучения на 30 дней",
+      s4p: "Дай идеи, как выучить программирование за 30 дней.",
+      inputPlaceholder: "Напишите сообщение…",
+      send: "Отправить",
+      hint: "Enter — отправить · Shift + Enter — новая строка",
+      emptyChats: "Пока нет чатов",
+      deleteChat: "Удалить чат",
+      copy: "Копировать",
+      copied: "Скопировано ✓",
+      userInitial: "В",
+      settingsDesc: "Для настоящих ответов введите данные сервиса, совместимого с OpenAI. Без него приложение работает в демо-режиме.",
+      presetLabel: "Готовый сервис",
+      presetPlaceholder: "Выберите (необязательно)",
+      custom: "Свой",
+      baseUrlLabel: "Базовый URL API",
+      modelLabel: "Название модели",
+      modelPlaceholder: "например, deepseek-ai/DeepSeek-V4",
+      apiKeyLabel: "Ключ API",
+      apiKeyPlaceholder: "Вставьте свой ключ",
+      showKey: "Показать ключ",
+      keyNote: "Ключ сохраняется только в этом браузере и никуда не отправляется.",
+      systemPromptLabel: "Характер ассистента",
+      languageLabel: "Язык",
+      languageSystem: "Язык телефона (по умолчанию)",
+      appVersion: "Версия приложения:",
+      checkUpdate: "Проверить обновления",
+      save: "Сохранить",
+      clearConn: "Очистить подключение",
+      close: "Закрыть",
+      updateAvailable: "Версия {v} готова",
+      updateSubDefault: "Нажмите «Обновить», чтобы скачать.",
+      updateNow: "Обновить",
+      updateLater: "Позже",
+      downloading: "Загрузка…",
+      downloadingPct: "Загрузка… {n}%",
+      waitDownload: "Подождите. После загрузки откроется окно установки.",
+      installing: "Установка…",
+      confirmInstall: "Подтвердите окно установки.",
+      permissionMsg: "Разрешите установку и снова нажмите «Обновить».",
+      retry: "Повторить",
+      updateError: "Не удалось скачать. Проверьте подключение к интернету.",
+      fetching: "Загрузка новой версии…",
+      checking: "Проверка…",
+      updateAvailableLabel: "Доступна версия {v}",
+      upToDate: "Приложение обновлено ✓",
+      checkFailed: "Проверка не удалась",
+      nativeConnFail: "Не удалось подключиться",
+      emptyReply: "Пустой ответ от сервиса",
+      connError: "Не удалось подключиться к модели.\n\n**Подробности:** {err}\n\nПроверьте базовый URL, название модели и ключ API в настройках.",
+      defaultPrompt: "Ты — Баффи, умный, точный и профессиональный ассистент. Отвечай на русском языке, ясно и грамотно. Ответы должны быть короткими, понятными и структурированными. Для кода используй блоки кода с названием языка.",
+      demoCodeIntro: "Чтобы перевести дату по солнечной хиджре в григорианскую, используйте эту функцию:",
+      demoCodeOutro: "Функция берёт год, месяц и день по солнечной хиджре и возвращает григорианскую дату.",
+      demoError: "Эта ошибка возникает, когда значение переменной равно `undefined`, а код вызывает у неё `.map`.\n\n**Решения:**\n- Проверьте значение заранее: `if (Array.isArray(list))`\n- Используйте значение по умолчанию: `(list || []).map(...)`\n- Убедитесь, что данные с сервера — действительно массив.",
+      demoText: "**Баффи — ваш умный ассистент**\n\nБаффи — умный ассистент для написания кода, ответов на вопросы и решения повседневных задач. С простым интерфейсом вы работаете быстрее и точнее.\n\n- Быстрые и точные ответы\n- Полная поддержка русского языка\n- Современный и лёгкий дизайн",
+      demoPlan: "План на 30 дней:\n\n1. **Неделя 1:** основы языка, переменные, условия и циклы\n2. **Неделя 2:** функции, массивы и небольшие упражнения\n3. **Неделя 3:** объекты, файлы и API\n4. **Неделя 4:** сделать настоящий проект и опубликовать его\n\nЗанимайтесь не менее 30 минут каждый день.",
+      demoFallback: "Это демо-ответ. Чтобы получить настоящий ответ от модели, укажите URL API, название модели и ключ в **Настройках подключения**.\n\nВаш вопрос: «{prompt}»",
+      demoNote: "\n\n---\n*Демо-режим: чтобы включить умного ассистента, укажите подключение API в настройках.*",
+    },
+    he: {
+      dir: "rtl",
+      appTitle: "באפי — עוזר חכם",
+      brandName: "באפי",
+      brandTag: "עוזר חכם",
+      newChat: "שיחה חדשה",
+      newChatTitle: "שיחה חדשה",
+      chats: "שיחות",
+      settingsConn: "הגדרות חיבור",
+      demoMode: "מצב הדגמה",
+      connected: "מחובר לדגם",
+      menu: "תפריט",
+      settings: "הגדרות",
+      welcomeTitle: "היי, אני {name}",
+      welcomeSub: "העוזר החכם שלך לכתיבת קוד, מענה על שאלות ובניית רעיונות.<br>כתוב שאלה או בחר הצעה.",
+      s1t: "כתיבת קוד",
+      s1s: "המרת תאריך",
+      s1p: "כתוב פונקציית JavaScript שממירה תאריך ג'לאלי (פרסי) לתאריך גרגוריאני.",
+      s2t: "תיקון שגיאה",
+      s2s: "הסבר שגיאה נפוצה",
+      s2p: "הסבר את שגיאת ה-JavaScript הזאת: Cannot read properties of undefined (reading 'map')",
+      s3t: "כתיבת טקסט",
+      s3s: "טקסט להצגת מוצר",
+      s3p: "כתוב טקסט קצר ורשמי להצגת מוצר תוכנה.",
+      s4t: "רעיונות",
+      s4s: "תוכנית לימודים ל-30 יום",
+      s4p: "תן לי רעיונות ללימוד תכנות ב-30 יום.",
+      inputPlaceholder: "כתוב הודעה…",
+      send: "שלח",
+      hint: "Enter לשליחה · Shift + Enter לשורה חדשה",
+      emptyChats: "אין עדיין שיחות",
+      deleteChat: "מחק שיחה",
+      copy: "העתק",
+      copied: "הועתק ✓",
+      userInitial: "א",
+      settingsDesc: "כדי לקבל תשובות אמיתיות, הזן את פרטי שירות תואם OpenAI. בלי זה האפליקציה עובדת במצב הדגמה.",
+      presetLabel: "שירות מוכן",
+      presetPlaceholder: "בחר (אופציונלי)",
+      custom: "מותאם אישית",
+      baseUrlLabel: "כתובת API בסיסית",
+      modelLabel: "שם הדגם",
+      modelPlaceholder: "לדוגמה deepseek-ai/DeepSeek-V4",
+      apiKeyLabel: "מפתח API",
+      apiKeyPlaceholder: "הכנס את המפתח שלך כאן",
+      showKey: "הצג מפתח",
+      keyNote: "המפתח נשמר רק בדפדפן הזה ולא נשלח לשום מקום.",
+      systemPromptLabel: "אופי העוזר",
+      languageLabel: "שפה",
+      languageSystem: "שפת הטלפון (ברירת מחדל)",
+      appVersion: "גרסת האפליקציה:",
+      checkUpdate: "בדוק עדכונים",
+      save: "שמור",
+      clearConn: "נקה חיבור",
+      close: "סגור",
+      updateAvailable: "גרסה {v} מוכנה",
+      updateSubDefault: "הקש על עדכן כדי להוריד.",
+      updateNow: "עדכן",
+      updateLater: "אחר כך",
+      downloading: "מוריד…",
+      downloadingPct: "מוריד… {n}%",
+      waitDownload: "אנא המתן. חלון ההתקנה ייפתח לאחר ההורדה.",
+      installing: "מתקין…",
+      confirmInstall: "אשר את חלון ההתקנה.",
+      permissionMsg: "אשר התקנה והקש שוב על עדכן.",
+      retry: "נסה שוב",
+      updateError: "ההורדה נכשלה. בדוק את חיבור האינטרנט.",
+      fetching: "מוריד את הגרסה החדשה…",
+      checking: "בודק…",
+      updateAvailableLabel: "גרסה {v} זמינה",
+      upToDate: "האפליקציה מעודכנת ✓",
+      checkFailed: "הבדיקה נכשלה",
+      nativeConnFail: "החיבור נכשל",
+      emptyReply: "תשובה ריקה מהשירות",
+      connError: "לא ניתן להתחבר לדגם.\n\n**פרטים:** {err}\n\nבדוק את כתובת ה-API, שם הדגם ומפתח ה-API בהגדרות.",
+      defaultPrompt: "אתה באפי, עוזר חכם, מדויק ומקצועי. ענה בעברית בצורה ברורה ורהוטה. כתוב תשובות קצרות, ברורות ומאורגנות. לקוד השתמש בבלוקי קוד עם שם השפה.",
+      demoCodeIntro: "כדי להמיר תאריך ג'לאלי לתאריך גרגוריאני, השתמש בפונקציה הזאת:",
+      demoCodeOutro: "הפונקציה מקבלת שנה, חודש ויום ג'לאליים ומחזירה את התאריך הגרגוריאני.",
+      demoError: "השגיאה הזאת קורית כשמשתנה הוא `undefined` והקוד מנסה לקרוא עליו `.map`.\n\n**פתרונות:**\n- בדוק את הערך לפני השימוש: `if (Array.isArray(list))`\n- השתמש בערך ברירת מחדל: `(list || []).map(...)`\n- ודא שהנתונים שמגיעים מהשרת הם באמת מערך.",
+      demoText: "**באפי — העוזר החכם שלך**\n\nבאפי הוא עוזר חכם לכתיבת קוד, מענה על שאלות ופתרון משימות יומיומיות. עם ממשק פשוט אפשר לעבוד מהר ובמדויק יותר.\n\n- תשובות מהירות ומדויקות\n- תמיכה מלאה בעברית\n- עיצוב מודרני וקליל",
+      demoPlan: "תוכנית מוצעת ל-30 יום:\n\n1. **שבוע 1:** יסודות השפה, משתנים, תנאים ולולאות\n2. **שבוע 2:** פונקציות, מערכים ותרגילים קטנים\n3. **שבוע 3:** אובייקטים, קבצים ו-API\n4. **שבוע 4:** לבנות פרויקט אמיתי ולפרסם אותו\n\nתרגל לפחות 30 דקות בכל יום.",
+      demoFallback: "זאת תשובת הדגמה. כדי לקבל תשובה אמיתית מהדגם, הזן את כתובת ה-API, שם הדגם והמפתח שלך ב**הגדרות החיבור**.\n\nהשאלה שלך: «{prompt}»",
+      demoNote: "\n\n---\n*מצב הדגמה: כדי להפעיל את העוזר החכם, הזן את חיבור ה-API בהגדרות.*",
+    },
+  };
+
+  let currentLang = "fa";
+
+  function supportedLang(code) {
+    const c = String(code || "").toLowerCase().split(/[-_]/)[0];
+    return Object.prototype.hasOwnProperty.call(I18N, c) ? c : "";
+  }
+
+  function resolveLang() {
+    const pref = (state.settings && state.settings.language) || "system";
+    if (pref !== "system" && I18N[pref]) return pref;
+    let sys = "";
+    try {
+      if (nativeBridge && typeof nativeBridge.getLanguage === "function") sys = nativeBridge.getLanguage() || "";
+    } catch (_) {}
+    if (!sys) {
+      try { sys = navigator.language || (navigator.languages && navigator.languages[0]) || ""; } catch (_) {}
+    }
+    return supportedLang(sys) || "en";
+  }
+
+  function t(key, vars) {
+    const dict = I18N[currentLang] || I18N.en;
+    let s = Object.prototype.hasOwnProperty.call(dict, key) ? dict[key] : (I18N.en[key] || key);
+    if (vars) for (const k in vars) s = s.split("{" + k + "}").join(String(vars[k]));
+    return s;
+  }
 
   const PRESETS = {
     baseten: { baseUrl: "https://inference.baseten.co/v1", model: "deepseek-ai/DeepSeek-V4" },
@@ -674,7 +1300,7 @@ button { cursor: pointer; }
   const state = {
     chats: [],
     activeId: null,
-    settings: { baseUrl: "", model: "", apiKey: "", systemPrompt: DEFAULT_PROMPT },
+    settings: { baseUrl: "", model: "", apiKey: "", systemPrompt: "", language: "system" },
     busy: false,
   };
 
@@ -707,6 +1333,7 @@ button { cursor: pointer; }
     apiKeyInput: $("#apiKeyInput"),
     toggleKeyBtn: $("#toggleKeyBtn"),
     systemPromptInput: $("#systemPromptInput"),
+    languageSelect: $("#languageSelect"),
     updateBar: $("#updateBar"),
     updateText: $("#updateText"),
     updateSub: $("#updateSub"),
@@ -728,7 +1355,7 @@ button { cursor: pointer; }
   };
 
   function parseNativeBody(status, body) {
-    if (status < 0) throw new Error(body || "اتصال برقرار نشد");
+    if (status < 0) throw new Error(body || t("nativeConnFail"));
     if (status < 200 || status >= 400) {
       let detail = "";
       try {
@@ -757,7 +1384,7 @@ button { cursor: pointer; }
         full = (json.choices && json.choices[0] && json.choices[0].message && json.choices[0].message.content) || "";
       } catch (_) { full = ""; }
     }
-    if (!full) throw new Error("پاسخ خالی از سرویس");
+    if (!full) throw new Error(t("emptyReply"));
     return full;
   }
 
@@ -824,7 +1451,7 @@ button { cursor: pointer; }
     els.checkUpdateBtn.textContent = text;
     clearTimeout(setUpdateCheckLabel.timer);
     setUpdateCheckLabel.timer = setTimeout(() => {
-      els.checkUpdateBtn.textContent = "بررسی به‌روزرسانی";
+      els.checkUpdateBtn.textContent = t("checkUpdate");
     }, 5000);
   }
 
@@ -833,7 +1460,7 @@ button { cursor: pointer; }
       const rel = status >= 200 && status < 400 ? parseRelease(body) : null;
       const newer = !!(rel && cmpVersion(rel.version, appVersion) > 0);
       if (manual) {
-        setUpdateCheckLabel(newer ? "نسخه " + rel.version + " موجود است" : (rel ? "اپ به‌روز است ✓" : "بررسی ناموفق"));
+        setUpdateCheckLabel(newer ? t("updateAvailableLabel", { v: rel.version }) : (rel ? t("upToDate") : t("checkFailed")));
       }
       if (!newer) return;
       latestUpdate = rel;
@@ -843,13 +1470,13 @@ button { cursor: pointer; }
       updateCheckPending = done;
       try { nativeBridge.checkUpdate(); } catch (_) {
         updateCheckPending = null;
-        if (manual) setUpdateCheckLabel("بررسی ناموفق");
+        if (manual) setUpdateCheckLabel(t("checkFailed"));
       }
       return;
     }
     fetch(RELEASES_API, { headers: { Accept: "application/vnd.github+json" } })
       .then((r) => r.text().then((t) => done(r.status, t)))
-      .catch(() => { if (manual) setUpdateCheckLabel("بررسی ناموفق"); });
+      .catch(() => { if (manual) setUpdateCheckLabel(t("checkFailed")); });
   }
 
   function showUpdateBar(rel, force) {
@@ -857,35 +1484,35 @@ button { cursor: pointer; }
     try { dismissed = localStorage.getItem(UPDATE_DISMISS_KEY) || ""; } catch (_) {}
     if (!force && dismissed === rel.version) return;
     els.updateBar.hidden = false;
-    els.updateText.textContent = "نسخه جدید " + rel.version + " آماده است";
-    els.updateSub.textContent = rel.notes ? rel.notes.split("\n")[0].slice(0, 120) : "برای دریافت، دکمه به‌روزرسانی را بزنید.";
+    els.updateText.textContent = t("updateAvailable", { v: rel.version });
+    els.updateSub.textContent = rel.notes ? rel.notes.split("\n")[0].slice(0, 120) : t("updateSubDefault");
     els.updateNowBtn.disabled = false;
-    els.updateNowBtn.textContent = "به‌روزرسانی";
+    els.updateNowBtn.textContent = t("updateNow");
     els.updateLaterBtn.hidden = false;
   }
 
   window.__buffyUpdateStatus = function (kind, detail) {
     if (kind === "downloading") {
       els.updateNowBtn.disabled = true;
-      els.updateNowBtn.textContent = "در حال دریافت…";
+      els.updateNowBtn.textContent = t("downloading");
       els.updateLaterBtn.hidden = true;
-      els.updateSub.textContent = "لطفاً صبر کنید. پس از دریافت، پنجره نصب باز می‌شود.";
+      els.updateSub.textContent = t("waitDownload");
     } else if (kind === "progress") {
-      els.updateNowBtn.textContent = "در حال دریافت… " + detail + "٪";
+      els.updateNowBtn.textContent = t("downloadingPct", { n: detail });
     } else if (kind === "installing") {
       els.updateNowBtn.disabled = true;
-      els.updateNowBtn.textContent = "در حال نصب…";
-      els.updateSub.textContent = "پنجره نصب را تأیید کنید.";
+      els.updateNowBtn.textContent = t("installing");
+      els.updateSub.textContent = t("confirmInstall");
     } else if (kind === "permission") {
       els.updateNowBtn.disabled = false;
-      els.updateNowBtn.textContent = "به‌روزرسانی";
+      els.updateNowBtn.textContent = t("updateNow");
       els.updateLaterBtn.hidden = false;
-      els.updateSub.textContent = "اجازه نصب را فعال کنید و دوباره دکمه به‌روزرسانی را بزنید.";
+      els.updateSub.textContent = t("permissionMsg");
     } else if (kind === "error") {
       els.updateNowBtn.disabled = false;
-      els.updateNowBtn.textContent = "تلاش دوباره";
+      els.updateNowBtn.textContent = t("retry");
       els.updateLaterBtn.hidden = false;
-      els.updateSub.textContent = "دریافت انجام نشد. اتصال اینترنت را بررسی کنید.";
+      els.updateSub.textContent = t("updateError");
     }
   };
 
@@ -895,9 +1522,9 @@ button { cursor: pointer; }
       return;
     }
     els.updateNowBtn.disabled = true;
-    els.updateNowBtn.textContent = "در حال دریافت…";
+    els.updateNowBtn.textContent = t("downloading");
     els.updateLaterBtn.hidden = true;
-    els.updateSub.textContent = "در حال دریافت نسخه جدید…";
+    els.updateSub.textContent = t("fetching");
     if (nativeBridge && typeof nativeBridge.downloadUpdate === "function") {
       try {
         nativeBridge.downloadUpdate(latestUpdate.url);
@@ -917,9 +1544,48 @@ button { cursor: pointer; }
   });
 
   els.checkUpdateBtn.addEventListener("click", () => {
-    setUpdateCheckLabel("در حال بررسی…");
+    setUpdateCheckLabel(t("checking"));
     checkForUpdate(true);
   });
+
+  /* ---------- Language switching ---------- */
+  function applyLanguage() {
+    const lang = resolveLang();
+    currentLang = lang;
+    const dict = I18N[lang] || I18N.en;
+    document.documentElement.lang = lang;
+    document.documentElement.dir = dict.dir;
+    document.title = dict.appTitle;
+    document.querySelectorAll("[data-i18n]").forEach((el) => {
+      const v = dict[el.getAttribute("data-i18n")];
+      if (typeof v === "string") el.textContent = v;
+    });
+    document.querySelectorAll("[data-i18n-html]").forEach((el) => {
+      const v = dict[el.getAttribute("data-i18n-html")];
+      if (typeof v !== "string") return;
+      el.innerHTML = v.split("{name}").join('<span class="grad">' + escapeHtml(dict.brandName) + "</span>");
+    });
+    document.querySelectorAll("[data-i18n-placeholder]").forEach((el) => {
+      const v = dict[el.getAttribute("data-i18n-placeholder")];
+      if (typeof v === "string") el.setAttribute("placeholder", v);
+    });
+    document.querySelectorAll("[data-i18n-aria]").forEach((el) => {
+      const v = dict[el.getAttribute("data-i18n-aria")];
+      if (typeof v === "string") el.setAttribute("aria-label", v);
+    });
+    document.querySelectorAll("[data-i18n-prompt]").forEach((el) => {
+      const v = dict[el.getAttribute("data-i18n-prompt")];
+      if (typeof v === "string") el.dataset.prompt = v;
+    });
+    if (!els.updateBar.hidden) {
+      els.updateLaterBtn.textContent = dict.updateLater;
+      if (!els.updateNowBtn.disabled) els.updateNowBtn.textContent = dict.updateNow;
+      if (latestUpdate) els.updateText.textContent = t("updateAvailable", { v: latestUpdate.version });
+    }
+    renderChatList();
+    renderHeader();
+    renderMessages();
+  }
 
   /* ---------- Storage ---------- */
   function load() {
@@ -934,7 +1600,8 @@ button { cursor: pointer; }
           baseUrl: s.baseUrl || "",
           model: s.model || "",
           apiKey: s.apiKey || "",
-          systemPrompt: s.systemPrompt || DEFAULT_PROMPT,
+          systemPrompt: s.systemPrompt || "",
+          language: s.language || "system",
         };
       }
     } catch (_) {}
@@ -1001,7 +1668,7 @@ button { cursor: pointer; }
         const lang = escapeHtml(part.lang || "code");
         html +=
           '<div class="code-block"><div class="code-head"><span>' + lang + '</span>' +
-          '<button type="button" class="copy-btn">کپی</button></div>' +
+          '<button type="button" class="copy-btn">' + escapeHtml(t("copy")) + "</button></div>" +
           "<pre><code>" + escapeHtml(part.value) + "</code></pre></div>";
         continue;
       }
@@ -1045,7 +1712,7 @@ button { cursor: pointer; }
   function renderChatList() {
     els.chatList.innerHTML = "";
     if (!state.chats.length) {
-      els.chatList.innerHTML = '<div class="empty-chats">هنوز گفتگویی ندارید</div>';
+      els.chatList.innerHTML = '<div class="empty-chats">' + escapeHtml(t("emptyChats")) + "</div>";
       return;
     }
     for (const chat of state.chats) {
@@ -1054,12 +1721,12 @@ button { cursor: pointer; }
       btn.type = "button";
       const title = document.createElement("span");
       title.className = "ci-title";
-      title.textContent = chat.title || "گفتگوی جدید";
+      title.textContent = chat.title || t("newChatTitle");
       const del = document.createElement("button");
       del.type = "button";
       del.className = "ci-del";
-      del.title = "حذف گفتگو";
-      del.setAttribute("aria-label", "حذف گفتگو");
+      del.title = t("deleteChat");
+      del.setAttribute("aria-label", t("deleteChat"));
       del.textContent = "✕";
       del.addEventListener("click", (e) => { e.stopPropagation(); deleteChat(chat.id); });
       btn.append(title, del);
@@ -1070,11 +1737,11 @@ button { cursor: pointer; }
 
   function renderHeader() {
     const chat = activeChat();
-    els.chatTitle.textContent = chat ? chat.title || "گفتگوی جدید" : "گفتگوی جدید";
+    els.chatTitle.textContent = chat ? chat.title || t("newChatTitle") : t("newChatTitle");
     const configured = isConfigured();
-    els.modelChip.textContent = configured ? state.settings.model : "حالت نمایشی";
+    els.modelChip.textContent = configured ? state.settings.model : t("demoMode");
     els.connStatus.classList.toggle("online", configured);
-    els.connStatus.querySelector(".status-text").textContent = configured ? "متصل به مدل" : "حالت نمایشی";
+    els.connStatus.querySelector(".status-text").textContent = configured ? t("connected") : t("demoMode");
   }
 
   function messageNode(role, content, { error = false } = {}) {
@@ -1083,7 +1750,7 @@ button { cursor: pointer; }
 
     const avatar = document.createElement("div");
     avatar.className = "msg-avatar";
-    avatar.textContent = role === "user" ? "ش" : "B";
+    avatar.textContent = role === "user" ? t("userInitial") : "B";
 
     const body = document.createElement("div");
     body.className = "msg-body";
@@ -1120,7 +1787,7 @@ button { cursor: pointer; }
   function ensureChat() {
     let chat = activeChat();
     if (!chat) {
-      chat = { id: uid(), title: "گفتگوی جدید", messages: [], createdAt: Date.now() };
+      chat = { id: uid(), title: t("newChatTitle"), messages: [], createdAt: Date.now() };
       state.chats.unshift(chat);
       state.activeId = chat.id;
       saveChats();
@@ -1153,7 +1820,7 @@ button { cursor: pointer; }
       els.input.focus();
       return;
     }
-    const chat = { id: uid(), title: "گفتگوی جدید", messages: [], createdAt: Date.now() };
+    const chat = { id: uid(), title: t("newChatTitle"), messages: [], createdAt: Date.now() };
     state.chats.unshift(chat);
     state.activeId = chat.id;
     saveChats();
@@ -1212,8 +1879,7 @@ button { cursor: pointer; }
       }
     } catch (err) {
       isError = true;
-      answer = "اتصال به مدل برقرار نشد.\n\n**جزئیات:** " + (err && err.message ? err.message : String(err)) +
-        "\n\nآدرس پایه، نام مدل و کلید API را در تنظیمات بررسی کنید.";
+      answer = t("connError", { err: err && err.message ? err.message : String(err) });
     }
 
     node.bubble.className = "bubble" + (isError ? " error-bubble" : "");
@@ -1229,18 +1895,21 @@ button { cursor: pointer; }
 
   async function demoReply(prompt, onPartial) {
     const samples = [
-      { re: /جاوااسکریپت|javascript|کد|تابع|function/i, text: "برای تبدیل تاریخ شمسی به میلادی می‌توانید از تابع زیر استفاده کنید:\n\n```js\nfunction jalaliToGregorian(jy, jm, jd) {\n  const g_d_m = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334];\n  let jy2 = jy > 979 ? 32 : 0;\n  let days = 365 * jy + Math.floor(jy / 33) * 8 + Math.floor(((jy % 33) + 3) / 4) + 78 + jd +\n    (jm < 7 ? (jm - 1) * 31 : (jm - 7) * 30 + 186);\n  jy2 += 400;\n  let gy = days > 79 ? 400 + Math.floor((days - 79) / 391) : 0;\n  days = days > 79 ? days - 391 * Math.floor((days - 79) / 391) : days;\n  let gm = days > 0 ? 1 : 12;\n  let gd = days > 0 ? days : days + 391;\n  return { gy, gm, gd };\n}\n```\n\nاین کد سال، ماه و روز شمسی را می‌گیرد و معادل میلادی را برمی‌گرداند." },
-      { re: /خطا|error|undefined|map/i, text: "این خطا وقتی رخ می‌دهد که مقدار متغیر `undefined` باشد و کد بخواهد از آن متد `map` را صدا بزند.\n\n**راه‌حل‌ها:**\n- قبل از استفاده مقدار را بررسی کنید: `if (Array.isArray(list))`\n- از مقدار پیش‌فرض استفاده کنید: `(list || []).map(...)`\n- مطمئن شوید داده‌ای که از سرور می‌آید واقعاً آرایه است." },
-      { re: /متن|معرفی|محصول/i, text: "**بافی؛ دستیار هوشمند شما**\n\nبافی یک دستیار هوشمند برای نوشتن کد، پاسخ به پرسش‌ها و حل مسائل روزمره است. با رابط کاربری ساده و فارسی، کار را سریع‌تر و دقیق‌تر انجام می‌دهید.\n\n- پاسخ سریع و دقیق\n- پشتیبانی کامل از زبان فارسی\n- طراحی مدرن و سبک" },
-      { re: /برنامه|یادگیری|۳۰|30/i, text: "یک برنامه پیشنهادی ۳۰ روزه:\n\n1. **هفته اول:** مبانی زبان، متغیرها، شرط‌ها و حلقه‌ها\n2. **هفته دوم:** توابع، آرایه‌ها و تمرین‌های کوچک\n3. **هفته سوم:** شیءگرایی، کار با فایل و API\n4. **هفته چهارم:** ساخت یک پروژه واقعی و انتشار آن\n\nهر روز حداقل ۳۰ دقیقه تمرین کنید." },
+      { key: "demoError", re: /خطا|error|undefined|map|erreur|fehler|ошибк|שגיאה/i },
+      { key: "demoCode", re: /جاوااسکریپت|javascript|کد|تابع|function|code|fonction|funktion|код|функц|קוד|פונקציה/i },
+      { key: "demoText", re: /متن|معرفی|محصول|product|texte|produit|produkt|текст|продукт|טקסט|מוצר/i },
+      { key: "demoPlan", re: /برنامه|یادگیری|۳۰|30|learn|plan|apprendre|lernen|план|обучен|תוכנית|ללמוד/i },
     ];
     const hit = samples.find((s) => s.re.test(prompt));
-    const reply = hit
-      ? hit.text
-      : "این یک پاسخ نمایشی است. برای دریافت پاسخ واقعی از مدل هوشمند، از **تنظیمات اتصال** آدرس API، نام مدل و کلید خود را وارد کنید.\n\nپرسش شما: «" + prompt + "»";
-
-    const note = "\n\n---\n*حالت نمایشی: برای فعال کردن دستیار هوشمند، اتصال API را در تنظیمات وارد کنید.*";
-    const full = reply + note;
+    let reply;
+    if (hit) {
+      reply = hit.key === "demoCode"
+        ? t("demoCodeIntro") + "\n\n```js\n" + JALALI_CODE + "\n```\n\n" + t("demoCodeOutro")
+        : t(hit.key);
+    } else {
+      reply = t("demoFallback", { prompt: prompt });
+    }
+    const full = reply + t("demoNote");
 
     const step = Math.max(1, Math.ceil(full.length / 8));
     for (let i = 0; i < full.length; i += step) {
@@ -1257,7 +1926,7 @@ button { cursor: pointer; }
       model: state.settings.model,
       stream: true,
       messages: [
-        { role: "system", content: state.settings.systemPrompt || DEFAULT_PROMPT },
+        { role: "system", content: state.settings.systemPrompt || t("defaultPrompt") },
         ...messages.map((m) => ({ role: m.role, content: m.content })),
       ],
     };
@@ -1316,7 +1985,7 @@ button { cursor: pointer; }
       }
     }
 
-    if (!full) throw new Error("پاسخ خالی از سرویس");
+    if (!full) throw new Error(t("emptyReply"));
     return full;
   }
 
@@ -1331,7 +2000,8 @@ button { cursor: pointer; }
     els.baseUrlInput.value = state.settings.baseUrl;
     els.modelInput.value = state.settings.model;
     els.apiKeyInput.value = state.settings.apiKey;
-    els.systemPromptInput.value = state.settings.systemPrompt || DEFAULT_PROMPT;
+    els.systemPromptInput.value = state.settings.systemPrompt || t("defaultPrompt");
+    els.languageSelect.value = state.settings.language || "system";
     els.apiKeyInput.type = "password";
     els.presetSelect.value = "";
   }
@@ -1345,11 +2015,15 @@ button { cursor: pointer; }
   function closeSettings() { els.modal.hidden = true; }
 
   function applySettings() {
+    const promptInput = els.systemPromptInput.value.trim();
+    const isDefaultPrompt = !promptInput || Object.keys(I18N).some((k) => I18N[k].defaultPrompt === promptInput);
     state.settings.baseUrl = els.baseUrlInput.value.trim();
     state.settings.model = els.modelInput.value.trim();
     state.settings.apiKey = els.apiKeyInput.value.trim();
-    state.settings.systemPrompt = els.systemPromptInput.value.trim() || DEFAULT_PROMPT;
+    state.settings.systemPrompt = isDefaultPrompt ? "" : promptInput;
+    state.settings.language = els.languageSelect.value || "system";
     saveSettings();
+    applyLanguage();
     renderHeader();
     closeSettings();
   }
@@ -1383,7 +2057,7 @@ button { cursor: pointer; }
 
   els.saveSettingsBtn.addEventListener("click", applySettings);
   els.clearSettingsBtn.addEventListener("click", () => {
-    state.settings = { baseUrl: "", model: "", apiKey: "", systemPrompt: DEFAULT_PROMPT };
+    state.settings = { baseUrl: "", model: "", apiKey: "", systemPrompt: "", language: state.settings.language || "system" };
     saveSettings();
     fillSettingsForm();
     renderHeader();
@@ -1414,7 +2088,7 @@ button { cursor: pointer; }
     try {
       await navigator.clipboard.writeText(pre.textContent || "");
       const old = btn.textContent;
-      btn.textContent = "کپی شد ✓";
+      btn.textContent = t("copied");
       setTimeout(() => { btn.textContent = old; }, 1400);
     } catch (_) {}
   });
@@ -1428,9 +2102,7 @@ button { cursor: pointer; }
 
   /* ---------- Init ---------- */
   load();
-  renderChatList();
-  renderHeader();
-  renderMessages();
+  applyLanguage();
   els.input.focus();
   els.appVersionLabel.textContent = appVersion;
   setTimeout(() => checkForUpdate(false), 700);
