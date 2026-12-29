@@ -14,3 +14,5 @@ captures/
 .env
 webhooks/.venv/
 __pycache__/
+
+*.jks

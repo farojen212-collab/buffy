@@ -2,6 +2,9 @@ plugins {
     id("com.android.application")
 }
 
+val releaseKeystore = System.getenv("BUFFY_KEYSTORE_FILE")
+val hasReleaseKey = !releaseKeystore.isNullOrBlank() && file(releaseKeystore).exists()
+
 android {
     namespace = "com.buffy.assistant"
     compileSdk = 36
@@ -10,13 +13,27 @@ android {
         applicationId = "com.buffy.assistant"
         minSdk = 26
         targetSdk = 36
-        versionCode = 7
-        versionName = "1.0.6"
+        versionCode = 8
+        versionName = "1.0.7"
+    }
+
+    signingConfigs {
+        if (hasReleaseKey) {
+            create("release") {
+                storeFile = file(releaseKeystore!!)
+                storePassword = System.getenv("BUFFY_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("BUFFY_KEY_ALIAS")
+                keyPassword = System.getenv("BUFFY_KEY_PASSWORD")
+            }
+        }
     }
 
     buildTypes {
         release {
             isMinifyEnabled = false
+            if (hasReleaseKey) {
+                signingConfig = signingConfigs.getByName("release")
+            }
         }
     }
 
