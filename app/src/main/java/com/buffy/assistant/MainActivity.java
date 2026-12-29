@@ -1,8 +1,10 @@
 package com.buffy.assistant;
 
+import android.Manifest;
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.app.PendingIntent;
+import android.content.ActivityNotFoundException;
 import android.content.BroadcastReceiver;
 import android.content.ContentResolver;
 import android.content.ContentValues;
@@ -17,6 +19,9 @@ import android.os.Bundle;
 import android.os.Environment;
 import android.provider.MediaStore;
 import android.provider.Settings;
+import android.speech.RecognizerIntent;
+import android.speech.tts.TextToSpeech;
+import android.speech.tts.UtteranceProgressListener;
 import android.util.Base64;
 import android.window.OnBackInvokedCallback;
 import android.window.OnBackInvokedDispatcher;
@@ -43,6 +48,7 @@ import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
@@ -59,6 +65,8 @@ public class MainActivity extends Activity {
     private static final int MAX_REQUEST_BYTES = 24 * 1024 * 1024;
     private static final int FILE_CHOOSER_REQUEST = 1001;
     private static final int TERMUX_PERMISSION_REQUEST = 1002;
+    private static final int VOICE_PERMISSION_REQUEST = 1003;
+    private static final int VOICE_REQUEST = 1004;
     private static final long MAX_UPDATE_BYTES = 200L * 1024 * 1024;
 
     /* Termux RUN_COMMAND API (https://github.com/termux/termux-app/wiki/RUN_COMMAND-Intent) */
@@ -80,6 +88,11 @@ public class MainActivity extends Activity {
     private String pendingTermuxLang;
     private String pendingTermuxCode;
     private int termuxRequestCode = 5000;
+    private TextToSpeech tts;
+    private boolean ttsReady;
+    private String pendingSpeak;
+    private String pendingSpeakLang;
+    private String voiceLang = "";
 
     @SuppressLint("SetJavaScriptEnabled")
     @Override
@@ -252,6 +265,10 @@ public class MainActivity extends Activity {
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == VOICE_REQUEST) {
+            handleVoiceResult(resultCode, data);
+            return;
+        }
         if (requestCode != FILE_CHOOSER_REQUEST) return;
         ValueCallback<Uri[]> callback = filePathCallback;
         filePathCallback = null;
@@ -274,6 +291,14 @@ public class MainActivity extends Activity {
     @Override
     public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == VOICE_PERMISSION_REQUEST) {
+            if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+                startVoiceIntent();
+            } else {
+                emitVoiceResult("", "DENIED");
+            }
+            return;
+        }
         if (requestCode != TERMUX_PERMISSION_REQUEST) return;
         String id = pendingTermuxId;
         String lang = pendingTermuxLang;
@@ -302,6 +327,11 @@ public class MainActivity extends Activity {
         if (Build.VERSION.SDK_INT >= 33 && backCallback != null) {
             getOnBackInvokedDispatcher().unregisterOnBackInvokedCallback(backCallback);
             backCallback = null;
+        }
+        if (tts != null) {
+            try { tts.stop(); tts.shutdown(); } catch (Exception ignored) { }
+            tts = null;
+            ttsReady = false;
         }
         pool.shutdownNow();
         if (webView != null) {
@@ -391,6 +421,172 @@ public class MainActivity extends Activity {
                 } catch (Exception ignored) { }
             });
         }
+
+        @JavascriptInterface
+        public void startVoice(final String lang) {
+            runOnUiThread(() -> handleStartVoice(lang));
+        }
+
+        @JavascriptInterface
+        public void stopVoice() {
+            // The system recognizer closes with RESULT_CANCELED; the page ignores stale results.
+        }
+
+        @JavascriptInterface
+        public void speak(final String text, final String lang) {
+            runOnUiThread(() -> handleSpeak(text, lang));
+        }
+
+        @JavascriptInterface
+        public void stopSpeak() {
+            runOnUiThread(() -> {
+                pendingSpeak = null;
+                if (tts != null) {
+                    try { tts.stop(); } catch (Exception ignored) { }
+                }
+            });
+        }
+    }
+
+    /* ---------- Voice input (system speech recognizer) and read aloud (TTS) ---------- */
+
+    private void handleStartVoice(String lang) {
+        voiceLang = lang == null ? "" : lang;
+        if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+            try {
+                requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, VOICE_PERMISSION_REQUEST);
+            } catch (Exception e) {
+                emitVoiceResult("", "FAILED");
+            }
+            return;
+        }
+        startVoiceIntent();
+    }
+
+    private void startVoiceIntent() {
+        try {
+            Intent i = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+            i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
+            i.putExtra(RecognizerIntent.EXTRA_LANGUAGE, localeFor(voiceLang).toLanguageTag());
+            i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, localeFor(voiceLang).toLanguageTag());
+            i.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1);
+            startActivityForResult(i, VOICE_REQUEST);
+        } catch (ActivityNotFoundException e) {
+            emitVoiceResult("", "UNSUPPORTED");
+        } catch (Exception e) {
+            emitVoiceResult("", "FAILED");
+        }
+    }
+
+    private void handleVoiceResult(int resultCode, Intent data) {
+        if (resultCode == RESULT_OK && data != null) {
+            ArrayList<String> list = data.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS);
+            if (list != null && !list.isEmpty() && list.get(0) != null && !list.get(0).trim().isEmpty()) {
+                emitVoiceResult(list.get(0), "");
+            } else {
+                emitVoiceResult("", "EMPTY");
+            }
+            return;
+        }
+        if (resultCode == RESULT_CANCELED) {
+            emitVoiceResult("", "CANCELED");
+        } else {
+            emitVoiceResult("", "FAILED");
+        }
+    }
+
+    private void emitVoiceResult(final String text, final String err) {
+        final String js = "window.__buffyVoiceResult && window.__buffyVoiceResult("
+                + JSONObject.quote(text == null ? "" : text) + ","
+                + JSONObject.quote(err == null ? "" : err) + ")";
+        runOnUiThread(() -> {
+            if (webView != null) webView.evaluateJavascript(js, null);
+        });
+    }
+
+    private static Locale localeFor(String lang) {
+        String l = lang == null ? "" : lang.trim().toLowerCase(Locale.ROOT);
+        switch (l) {
+            case "fa": return new Locale("fa", "IR");
+            case "en": return Locale.US;
+            case "ar": return new Locale("ar", "SA");
+            case "fr": return Locale.FRENCH;
+            case "de": return Locale.GERMAN;
+            case "ru": return new Locale("ru", "RU");
+            case "he": return new Locale("he", "IL");
+            default: return Locale.getDefault();
+        }
+    }
+
+    private void handleSpeak(String text, String lang) {
+        if (text == null || text.trim().isEmpty()) return;
+        String clean = cleanForSpeech(text);
+        if (clean.isEmpty()) return;
+        if (clean.length() > 4000) clean = clean.substring(0, 4000);
+        pendingSpeak = clean;
+        pendingSpeakLang = lang == null ? "" : lang;
+        if (tts == null) {
+            try {
+                tts = new TextToSpeech(this, status -> {
+                    if (status != TextToSpeech.SUCCESS || tts == null) return;
+                    ttsReady = true;
+                    runOnUiThread(() -> {
+                        if (pendingSpeak != null) {
+                            String t = pendingSpeak;
+                            String l = pendingSpeakLang;
+                            pendingSpeak = null;
+                            speakNow(t, l);
+                        }
+                    });
+                });
+                tts.setOnUtteranceProgressListener(new UtteranceProgressListener() {
+                    @Override public void onStart(String id) { }
+                    @Override public void onDone(String id) { emitSpeakDone(); }
+                    @Override public void onError(String id) { emitSpeakDone(); }
+                });
+            } catch (Exception e) {
+                tts = null;
+                emitSpeakDone();
+                return;
+            }
+        }
+        if (ttsReady && tts != null) {
+            String t = pendingSpeak;
+            String l = pendingSpeakLang;
+            pendingSpeak = null;
+            if (t != null) speakNow(t, l);
+        }
+    }
+
+    private void speakNow(String text, String lang) {
+        if (tts == null) return;
+        try {
+            Locale loc = localeFor(lang);
+            int res = tts.setLanguage(loc);
+            if (res == TextToSpeech.LANG_MISSING_DATA || res == TextToSpeech.LANG_NOT_SUPPORTED) {
+                tts.setLanguage(Locale.getDefault());
+            }
+            tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "buffy-" + System.currentTimeMillis());
+        } catch (Exception e) {
+            emitSpeakDone();
+        }
+    }
+
+    private static String cleanForSpeech(String text) {
+        String s = text.replaceAll("(?s)```.*?```", " ");
+        s = s.replaceAll("`([^`]*)`", "$1");
+        s = s.replaceAll("!\\[[^\\]]*\\]\\([^)]*\\)", " ");
+        s = s.replaceAll("\\[([^\\]]*)\\]\\([^)]*\\)", "$1");
+        s = s.replaceAll("[*_#>|]", " ");
+        s = s.replaceAll("\\s+", " ");
+        return s.trim();
+    }
+
+    private void emitSpeakDone() {
+        final String js = "window.__buffySpeakDone && window.__buffySpeakDone()";
+        runOnUiThread(() -> {
+            if (webView != null) webView.evaluateJavascript(js, null);
+        });
     }
 
     /* ---------- Run Python/Node/shell code through Termux ---------- */
@@ -557,7 +753,7 @@ public class MainActivity extends Activity {
             conn = (HttpURLConnection) new URL(url).openConnection();
             conn.setRequestMethod("POST");
             conn.setConnectTimeout(20000);
-            conn.setReadTimeout(120000);
+            conn.setReadTimeout(180000);
             conn.setDoOutput(true);
             conn.setUseCaches(false);
             conn.setInstanceFollowRedirects(false);
