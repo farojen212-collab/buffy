@@ -73,7 +73,7 @@ APKهای نسخه جدید باید با یک کلید ثابت امضا شون
 ## اجرای کد و حالت ساخت
 
 **اجرای کد:** زیر هر بلوک کد `html`، `svg` یا `js` دکمه «اجرا» هست.
-- صفحه HTML در یک قاب امن (sandbox) داخل اپ باز می‌شود؛ HTML، CSS و JavaScript آن اجرا می‌شوند.
+- صفحه HTML در صفحه «پیش‌نمایش» داخل اپ باز می‌شود؛ HTML، CSS و JavaScript آن اجرا می‌شوند.
 - کد JavaScript اجرا می‌شود و خروجی `console.log` و خطاها در پنل کنسول نشان داده می‌شوند.
 - اگر صفحه خطای JavaScript بدهد، شمار خطا کنار «خروجی کنسول» نوشته می‌شود.
 - دکمه «ذخیره فایل» صفحه HTML یا SVG را در پوشه `Download/Buffy` ذخیره می‌کند تا بعداً در مرورگر باز شود.
@@ -102,8 +102,11 @@ pkg install python nodejs
 
 ## ساختار پروژه
 
-- `app/src/main/assets/www/index.html` — کل رابط کاربری (HTML، CSS و JS)
-- `app/src/main/java/com/buffy/assistant/MainActivity.java` — پوسته WebView و پل بومی برای درخواست‌های API
+- `app/src/main/java/com/buffy/assistant/MainActivity.java` — رابط کاربری بومی اندروید (Java) و منطق برنامه
+- `RunnerActivity.java` — پیش‌نمایش HTML/SVG/JS و کنسول ترموکس
+- `I18n.java` — متن‌های ۷ زبان · `Store.java` — ذخیره تنظیمات و گفتگوها · `Api.java` — درخواست‌های HTTP
+- `Markdown.java` — نمایش متن و بلوک‌های کد · `MediaUtil.java` — فشرده‌سازی عکس و فریم ویدیو
+- `UpdateManager.java` — بررسی و نصب به‌روزرسانی · `TermuxRunner.java` — اجرای کد در ترموکس
 
 ## اتصال به مدل
 

@@ -37,6 +37,11 @@
             </intent-filter>
         </activity>
 
+        <activity
+            android:name=".RunnerActivity"
+            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|keyboard|smallestScreenSize|uiMode"
+            android:exported="false" />
+
         <provider
             android:name=".UpdateFilesProvider"
             android:authorities="com.buffy.assistant.updates"
